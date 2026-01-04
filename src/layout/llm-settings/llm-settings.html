@@ -1,0 +1,205 @@
+<div class="llm-settings-container">
+  <header class="settings-header">
+    <h2>🤖 LLM Configuration</h2>
+    <p>Configure AI models to auto-generate topic content</p>
+    @if (message()) {
+      <div class="message" 
+           [class.message-success]="messageType() === 'success'"
+           [class.message-error]="messageType() === 'error'"
+           [class.message-info]="messageType() === 'info'">
+        {{ message() }}
+      </div>
+    }
+  </header>
+
+  <div class="settings-content">
+    <!-- Provider Selection -->
+    <section class="settings-section">
+      <h3>Select LLM Provider</h3>
+      <div class="providers-list">
+        @for (provider of providers(); track provider.id) {
+          <div class="provider-item" [class.selected]="editedConfig().provider === provider.id">
+            <label class="provider-label">
+              <input 
+                type="radio" 
+                name="provider" 
+                [value]="provider.id"
+                [checked]="editedConfig().provider === provider.id"
+                (change)="onProviderChange(provider.id)"
+              />
+              <div class="provider-info">
+                <span class="provider-name">{{ provider.name }}</span>
+                <span class="provider-type">{{ provider.type }}</span>
+              </div>
+            </label>
+            <button 
+              class="btn-toggle"
+              [class.enabled]="provider.enabled"
+              (click)="toggleProvider(provider.id)"
+            >
+              {{ provider.enabled ? '✓ Enabled' : 'Disabled' }}
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Configuration Form -->
+    <section class="settings-section">
+      <h3>Provider Configuration</h3>
+      
+      @if (requiresApiKey(editedConfig().provider)) {
+        <div class="form-group">
+          <label for="apiKey">API Key</label>
+          <input 
+            type="password" 
+            id="apiKey"
+            [value]="editedConfig().apiKey || ''"
+            (input)="updateConfigField('apiKey', $any($event.target).value)"
+            placeholder="Enter your API key"
+          />
+          <small>Your API key is stored locally and never sent to our servers</small>
+        </div>
+      }
+
+      @if (requiresEndpoint(editedConfig().provider)) {
+        <div class="form-group">
+          <label for="endpoint">Endpoint URL</label>
+          <input 
+            type="text" 
+            id="endpoint"
+            [value]="editedConfig().endpoint || ''"
+            (input)="updateConfigField('endpoint', $any($event.target).value)"
+            placeholder="http://localhost:11434/api/generate"
+          />
+          @if (getProviderType(editedConfig().provider) === 'local') {
+            <small>Default: http://localhost:11434/api/generate (Ollama)</small>
+          }
+        </div>
+      }
+
+      <div class="form-group">
+        <label for="model">Model Name</label>
+        <input 
+          type="text" 
+          id="model"
+          [value]="editedConfig().model || ''"
+          (input)="updateConfigField('model', $any($event.target).value)"
+          placeholder="Enter model name"
+        />
+        <small>
+          @switch (getProviderType(editedConfig().provider)) {
+            @case ('local') { Examples: llama2, mistral, codellama }
+            @case ('openai') { Examples: gpt-4, gpt-3.5-turbo }
+            @case ('anthropic') { Examples: claude-3-opus, claude-3-sonnet }
+            @case ('google') { Examples: gemini-pro, gemini-ultra }
+            @case ('azure') { Your deployed model name }
+          }
+        </small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="temperature">Temperature</label>
+          <input 
+            type="number" 
+            id="temperature"
+            min="0" 
+            max="2" 
+            step="0.1"
+            [value]="editedConfig().temperature || 0.7"
+            (input)="updateConfigField('temperature', +$any($event.target).value)"
+          />
+          <small>0.0 = deterministic, 2.0 = creative</small>
+        </div>
+
+        <div class="form-group">
+          <label for="maxTokens">Max Tokens</label>
+          <input 
+            type="number" 
+            id="maxTokens"
+            min="1000" 
+            max="8000" 
+            step="100"
+            [value]="editedConfig().maxTokens || 4000"
+            (input)="updateConfigField('maxTokens', +$any($event.target).value)"
+          />
+          <small>Maximum response length</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section class="settings-actions">
+      <button class="btn-primary" (click)="saveConfig()">
+        💾 Save Configuration
+      </button>
+      <button 
+        class="btn-secondary" 
+        (click)="testConnection()"
+        [disabled]="isTestingConnection()"
+      >
+        {{ isTestingConnection() ? '⏳ Testing...' : '🔌 Test Connection' }}
+      </button>
+      <button class="btn-danger" (click)="resetToDefaults()">
+        🔄 Reset to Defaults
+      </button>
+    </section>
+
+    <!-- Help Section -->
+    <section class="settings-section help-section">
+      <h3>📖 Setup Instructions</h3>
+      
+      <details>
+        <summary><strong>Local LLM (Ollama) - Recommended for Privacy</strong></summary>
+        <ol>
+          <li>Install Ollama from <a href="https://ollama.ai" target="_blank">ollama.ai</a></li>
+          <li>Run: <code>ollama pull llama2</code> (or mistral, codellama)</li>
+          <li>Ollama runs on <code>http://localhost:11434</code> by default</li>
+          <li>Select "Local LLM" provider and enable it</li>
+          <li>Click "Test Connection" to verify</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary><strong>OpenAI (GPT-4, GPT-3.5)</strong></summary>
+        <ol>
+          <li>Get API key from <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI</a></li>
+          <li>Select "OpenAI" provider and enable it</li>
+          <li>Enter your API key</li>
+          <li>Choose model (gpt-4, gpt-3.5-turbo)</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary><strong>Anthropic (Claude)</strong></summary>
+        <ol>
+          <li>Get API key from <a href="https://console.anthropic.com" target="_blank">Anthropic Console</a></li>
+          <li>Select "Anthropic" provider and enable it</li>
+          <li>Enter your API key</li>
+          <li>Choose model (claude-3-opus, claude-3-sonnet)</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary><strong>Google (Gemini)</strong></summary>
+        <ol>
+          <li>Get API key from <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+          <li>Select "Google" provider and enable it</li>
+          <li>Enter your API key</li>
+          <li>Choose model (gemini-pro)</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary><strong>Azure OpenAI</strong></summary>
+        <ol>
+          <li>Deploy a model in Azure OpenAI Service</li>
+          <li>Get your endpoint URL and API key</li>
+          <li>Select "Azure OpenAI" provider and enable it</li>
+          <li>Enter endpoint and API key</li>
+        </ol>
+      </details>
+    </section>
+  </div>
+</div>

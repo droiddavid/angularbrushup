@@ -1,0 +1,130 @@
+{
+  "id": "directives",
+  "title": "Directives",
+  "subTopics": {
+    "directives-structural": {
+      "id": "directives-structural",
+      "label": "Structural Directives",
+      "tabs": {
+        "info": {
+          "title": "Structural Directives",
+          "description": "Structural directives modify the DOM structure by adding, removing, or manipulating elements. Modern Angular uses the @ syntax for control flow.",
+          "subtitle": "Built-in Structural Directives:",
+          "features": [
+            "@if - Conditionally include or exclude elements",
+            "@for - Repeat elements for each item in a collection",
+            "@switch - Display one element from multiple options",
+            "@defer - Lazy load components and templates",
+            "Track expressions for efficient rendering"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "<!-- Conditional rendering -->\n@if (isLoggedIn()) {\n  <p>Welcome back!</p>\n} @else {\n  <p>Please log in</p>\n}\n\n<!-- List rendering -->\n@for (item of items(); track item.id) {\n  <div>{{ item.name }}</div>\n} @empty {\n  <p>No items found</p>\n}\n\n<!-- Switch statement -->\n@switch (status()) {\n  @case ('loading') { <p>Loading...</p> }\n  @case ('success') { <p>Success!</p> }\n  @default { <p>Unknown status</p> }\n}"
+          }
+        },
+        "visual": {
+          "title": "DOM Manipulation",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "Structural Changes",
+          "description": "Watch how structural directives add and remove elements from the DOM!",
+          "animationType": "directives-structural"
+        }
+      }
+    },
+    "directives-attribute": {
+      "id": "directives-attribute",
+      "label": "Attribute Directives",
+      "tabs": {
+        "info": {
+          "title": "Attribute Directives",
+          "description": "Attribute directives change the appearance or behavior of DOM elements, components, or other directives.",
+          "subtitle": "Common Attribute Directives:",
+          "features": [
+            "[class] - Add/remove CSS classes",
+            "[style] - Set inline styles",
+            "[attr] - Set element attributes",
+            "Custom directives for reusable behaviors",
+            "Host bindings for directive properties"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "<!-- Class binding -->\n<div [class.active]=\"isActive()\">\n<div [class]=\"{ active: isActive(), disabled: isDisabled() }\">\n\n<!-- Style binding -->\n<div [style.color]=\"color()\">\n<div [style]=\"{ color: 'red', fontSize: '14px' }\">\n\n<!-- Attribute binding -->\n<button [attr.aria-label]=\"label()\">\n<img [attr.alt]=\"description()\">"
+          }
+        },
+        "visual": {
+          "title": "Attribute Changes",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "Style Updates",
+          "description": "See how attribute directives modify element properties dynamically!",
+          "animationType": "directives-attribute"
+        }
+      }
+    },
+    "directives-custom": {
+      "id": "directives-custom",
+      "label": "Custom Directives",
+      "tabs": {
+        "info": {
+          "title": "Custom Directives",
+          "description": "Create your own directives to encapsulate reusable behavior across your application.",
+          "subtitle": "Custom Directive Features:",
+          "features": [
+            "Attribute selectors like [appHighlight]",
+            "Access to host element via ElementRef",
+            "Host listeners for events",
+            "Input properties for configuration",
+            "Standalone directives supported"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "@Directive({\n  selector: '[appHighlight]'\n})\nexport class HighlightDirective {\n  private el = inject(ElementRef);\n  readonly color = input<string>('yellow');\n\n  @HostListener('mouseenter')\n  onMouseEnter() {\n    this.highlight(this.color());\n  }\n\n  @HostListener('mouseleave')\n  onMouseLeave() {\n    this.highlight('');\n  }\n\n  private highlight(color: string) {\n    this.el.nativeElement.style.backgroundColor = color;\n  }\n}\n\n// Usage: <p appHighlight [color]=\"'lightblue'\">Hover me!</p>"
+          }
+        },
+        "visual": {
+          "title": "Directive Architecture",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "Custom Behavior",
+          "description": "Watch custom directives apply behaviors to elements!",
+          "animationType": "directives-custom"
+        }
+      }
+    },
+    "directives-host": {
+      "id": "directives-host",
+      "label": "Host Bindings",
+      "tabs": {
+        "info": {
+          "title": "Host Bindings",
+          "description": "Host bindings allow directives and components to set properties, attributes, classes, and styles on their host element.",
+          "subtitle": "Host Binding Types:",
+          "features": [
+            "host object in @Component/@Directive (recommended)",
+            "@HostBinding decorator for properties",
+            "@HostListener decorator for events",
+            "Bind to classes, styles, attributes",
+            "Listen to DOM events"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "@Directive({\n  selector: '[appButton]',\n  host: {\n    '[class.btn]': 'true',\n    '[class.btn-primary]': 'isPrimary()',\n    '[attr.role]': '\"button\"',\n    '(click)': 'handleClick()'\n  }\n})\nexport class ButtonDirective {\n  readonly isPrimary = input(false);\n\n  handleClick() {\n    console.log('Button clicked!');\n  }\n}\n\n// Alternative with decorators\n@HostBinding('class.active') isActive = true;\n@HostListener('click') onClick() { }"
+          }
+        },
+        "visual": {
+          "title": "Host Interaction",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "Host Bindings",
+          "description": "See how host bindings connect directives to their host elements!",
+          "animationType": "directives-host"
+        }
+      }
+    }
+  }
+}

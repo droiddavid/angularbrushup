@@ -1,0 +1,130 @@
+{
+  "id": "router",
+  "title": "Router",
+  "subTopics": {
+    "router-navigation": {
+      "id": "router-navigation",
+      "label": "Navigation",
+      "tabs": {
+        "info": {
+          "title": "Navigation",
+          "description": "Angular Router provides powerful navigation capabilities using URLs. Navigate programmatically or through declarative links in templates.",
+          "subtitle": "Navigation Methods:",
+          "features": [
+            "routerLink directive for declarative navigation",
+            "Router.navigate() for programmatic navigation",
+            "Browser back/forward button support",
+            "Query parameters and fragments",
+            "Relative and absolute navigation paths"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "// Template navigation\n<a routerLink=\"/home\">Home</a>\n<a [routerLink]=\"['/user', userId]\">User</a>\n\n// Programmatic navigation\nconst router = inject(Router);\nrouter.navigate(['/dashboard']);\nrouter.navigate(['/search'], { \n  queryParams: { q: 'angular' } \n});"
+          }
+        },
+        "visual": {
+          "title": "Navigation Flow",
+          "type": "router-diagram"
+        },
+        "animation": {
+          "title": "Route Navigation",
+          "description": "See how Angular Router handles navigation events and transitions between routes!",
+          "animationType": "router"
+        }
+      }
+    },
+    "router-guards": {
+      "id": "router-guards",
+      "label": "Route Guards",
+      "tabs": {
+        "info": {
+          "title": "Route Guards",
+          "description": "Route guards are interfaces that control access to routes. They can prevent navigation, redirect users, or load data before activating a route.",
+          "subtitle": "Available Guards:",
+          "features": [
+            "CanActivate - Control access to a route",
+            "CanDeactivate - Prevent leaving a route",
+            "CanActivateChild - Guard child routes",
+            "CanMatch - Determine if route config matches",
+            "Resolve - Pre-load route data"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "export const authGuard: CanActivateFn = () => {\n  const auth = inject(AuthService);\n  const router = inject(Router);\n  \n  if (auth.isAuthenticated()) {\n    return true;\n  }\n  \n  return router.createUrlTree(['/login']);\n};\n\n// Usage in routes\n{\n  path: 'admin',\n  canActivate: [authGuard],\n  component: AdminComponent\n}"
+          }
+        },
+        "visual": {
+          "title": "Guard Execution",
+          "type": "router-diagram"
+        },
+        "animation": {
+          "title": "Guard Flow",
+          "description": "Watch route guards evaluate and control navigation!",
+          "animationType": "router-guards"
+        }
+      }
+    },
+    "router-lazy": {
+      "id": "router-lazy",
+      "label": "Lazy Loading",
+      "tabs": {
+        "info": {
+          "title": "Lazy Loading",
+          "description": "Lazy loading loads feature modules only when needed, reducing initial bundle size and improving application startup time.",
+          "subtitle": "Benefits:",
+          "features": [
+            "Smaller initial bundle size",
+            "Faster application startup",
+            "Load features on-demand",
+            "Better code splitting",
+            "Works with standalone components"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "// Route configuration\nexport const routes: Routes = [\n  {\n    path: 'admin',\n    loadComponent: () => \n      import('./admin/admin.component')\n        .then(m => m.AdminComponent)\n  },\n  {\n    path: 'users',\n    loadChildren: () => \n      import('./users/users.routes')\n        .then(m => m.USERS_ROUTES)\n  }\n];"
+          }
+        },
+        "visual": {
+          "title": "Lazy Loading Process",
+          "type": "router-diagram"
+        },
+        "animation": {
+          "title": "Module Loading",
+          "description": "See how lazy loading defers loading until the route is accessed!",
+          "animationType": "router-lazy"
+        }
+      }
+    },
+    "router-params": {
+      "id": "router-params",
+      "label": "Route Parameters",
+      "tabs": {
+        "info": {
+          "title": "Route Parameters",
+          "description": "Route parameters allow you to pass dynamic values through the URL. Access them using ActivatedRoute or the new input() function.",
+          "subtitle": "Parameter Types:",
+          "features": [
+            "Path parameters: /user/:id",
+            "Query parameters: /search?q=angular",
+            "Fragments: /page#section",
+            "Matrix parameters: /products;category=books",
+            "Access via input() or ActivatedRoute"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "// Route config\n{\n  path: 'user/:id',\n  component: UserComponent\n}\n\n// Component with new input() API\nexport class UserComponent {\n  readonly userId = input.required<string>();\n}\n\n// Or with ActivatedRoute\nexport class UserComponent {\n  private route = inject(ActivatedRoute);\n  userId = this.route.snapshot.params['id'];\n}"
+          }
+        },
+        "visual": {
+          "title": "Parameter Flow",
+          "type": "router-diagram"
+        },
+        "animation": {
+          "title": "Parameter Passing",
+          "description": "Watch how route parameters flow from URL to component!",
+          "animationType": "router-params"
+        }
+      }
+    }
+  }
+}

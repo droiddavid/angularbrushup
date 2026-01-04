@@ -1,0 +1,131 @@
+{
+  "id": "services",
+  "title": "Services",
+  "subTopics": {
+    "services-di": {
+      "id": "services-di",
+      "label": "Dependency Injection",
+      "tabs": {
+        "info": {
+          "title": "Dependency Injection",
+          "description": "Dependency Injection (DI) is Angular's design pattern for supplying dependencies to components and services. It promotes loose coupling and testability.",
+          "subtitle": "Key Concepts:",
+          "features": [
+            "inject() function for modern DI (recommended)",
+            "Constructor injection (traditional approach)",
+            "providedIn: 'root' for tree-shakable services",
+            "Hierarchical injectors (root, platform, module, component)",
+            "Provider configuration and injection tokens"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "// Service with providedIn\n@Injectable({ providedIn: 'root' })\nexport class DataService {}\n\n// Modern inject() usage\nexport class MyComponent {\n  private dataService = inject(DataService);\n}\n\n// Traditional constructor injection\nexport class MyComponent {\n  constructor(private dataService: DataService) {}\n}"
+          }
+        },
+        "visual": {
+          "title": "DI Hierarchy",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "Dependency Injection",
+          "description": "Watch how Angular's DI container creates and injects services into components!",
+          "animationType": "services-di"
+        }
+      }
+    },
+    "services-http": {
+      "id": "services-http",
+      "label": "HTTP Client",
+      "tabs": {
+        "info": {
+          "title": "HTTP Client",
+          "description": "HttpClient is Angular's service for making HTTP requests to servers. It provides a powerful API for working with REST APIs.",
+          "subtitle": "HTTP Methods:",
+          "features": [
+            "get() - Retrieve data from server",
+            "post() - Send data to server",
+            "put() - Update existing data",
+            "delete() - Remove data",
+            "patch() - Partial updates",
+            "Automatic JSON parsing and error handling"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "@Injectable({ providedIn: 'root' })\nexport class UserService {\n  private http = inject(HttpClient);\n  private apiUrl = '/api/users';\n\n  getUsers(): Observable<User[]> {\n    return this.http.get<User[]>(this.apiUrl);\n  }\n\n  createUser(user: User): Observable<User> {\n    return this.http.post<User>(this.apiUrl, user);\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "HTTP Request Flow",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "HTTP Requests",
+          "description": "See how HttpClient sends requests and handles responses!",
+          "animationType": "services-http"
+        }
+      }
+    },
+    "services-state": {
+      "id": "services-state",
+      "label": "State Management",
+      "tabs": {
+        "info": {
+          "title": "State Management",
+          "description": "Services are excellent for managing shared state across your application. Use signals for reactive state management.",
+          "subtitle": "State Management Patterns:",
+          "features": [
+            "Signals for reactive state",
+            "BehaviorSubject for observable state",
+            "Service as single source of truth",
+            "Computed values for derived state",
+            "Effect for side effects"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "@Injectable({ providedIn: 'root' })\nexport class CartService {\n  private items = signal<Product[]>([]);\n  \n  readonly items$ = this.items.asReadonly();\n  readonly totalPrice = computed(() => \n    this.items().reduce((sum, item) => sum + item.price, 0)\n  );\n\n  addItem(product: Product) {\n    this.items.update(items => [...items, product]);\n  }\n\n  removeItem(id: string) {\n    this.items.update(items => items.filter(i => i.id !== id));\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "State Flow",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "State Updates",
+          "description": "Watch how state changes propagate through signals to components!",
+          "animationType": "services-state"
+        }
+      }
+    },
+    "services-singleton": {
+      "id": "services-singleton",
+      "label": "Singleton Pattern",
+      "tabs": {
+        "info": {
+          "title": "Singleton Pattern",
+          "description": "Services with providedIn: 'root' are singletons - Angular creates only one instance shared across the entire application.",
+          "subtitle": "Singleton Benefits:",
+          "features": [
+            "Single instance shared across app",
+            "Efficient memory usage",
+            "Consistent state management",
+            "Tree-shakable by default",
+            "No need to provide in modules"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "// Singleton service (default)\n@Injectable({ providedIn: 'root' })\nexport class AuthService {\n  private user = signal<User | null>(null);\n  \n  get currentUser() {\n    return this.user.asReadonly();\n  }\n}\n\n// Component-scoped service (new instance per component)\n@Injectable()\nexport class TemporaryService {}\n\n@Component({\n  providers: [TemporaryService]\n})\nexport class MyComponent {}"
+          }
+        },
+        "visual": {
+          "title": "Singleton Scope",
+          "type": "component-diagram"
+        },
+        "animation": {
+          "title": "Service Instances",
+          "description": "See the difference between singleton and component-scoped services!",
+          "animationType": "services-singleton"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+<div class="homepage-container">
+  <button class="menu-toggle" (click)="toggleMenu()" [class.open]="menuOpen()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <aside class="left-menu" [class.open]="menuOpen()">
+    <h2>Topics</h2>
+    <nav>
+      @for (item of menuItems(); track item.id) {
+        <div class="menu-item">
+          <button 
+            class="menu-button"
+            (click)="selectTopic(item.id); item.children && toggleSubmenu(item.id)"
+            [class.active]="selectedTopic() === item.id"
+            [class.has-children]="item.children">
+            <span class="menu-label">{{ item.label }}</span>
+            @if (item.children) {
+              <span class="expand-icon" [class.expanded]="isExpanded(item.id)">▼</span>
+            }
+          </button>
+          
+          @if (item.children && isExpanded(item.id)) {
+            <div class="submenu">
+              @for (child of item.children; track child.id) {
+                <div class="submenu-item">
+                  <button 
+                    class="submenu-button"
+                    (click)="selectSubTopic(child.id, item.id); child.children && toggleSubSubmenu(child.id)"
+                    [class.active]="selectedSubTopic() === child.id && !selectedSubSubTopic()"
+                    [class.has-children]="child.children">
+                    <span class="submenu-label">{{ child.label }}</span>
+                    @if (child.children) {
+                      <span class="expand-icon" [class.expanded]="isSubExpanded(child.id)">▼</span>
+                    }
+                  </button>
+                  
+                  @if (child.children && isSubExpanded(child.id)) {
+                    <div class="sub-submenu">
+                      @for (subChild of child.children; track subChild.id) {
+                        <button 
+                          class="sub-submenu-button"
+                          (click)="selectSubSubTopic(subChild.id, child.id, item.id)"
+                          [class.active]="selectedSubSubTopic() === subChild.id">
+                          {{ subChild.label }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </nav>
+  </aside>
+
+  <main class="content-area">
+    <app-topic-display 
+      [topicId]="selectedTopic()" 
+      [subTopicId]="selectedSubTopic()"
+      [subSubTopicId]="selectedSubSubTopic()"
+      (onClearSubTopic)="selectSubTopic(null)" />
+  </main>
+</div>

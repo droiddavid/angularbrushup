@@ -1,0 +1,131 @@
+{
+  "id": "pipes",
+  "title": "Pipes",
+  "subTopics": {
+    "pipes-built-in": {
+      "id": "pipes-built-in",
+      "label": "Built-in Pipes",
+      "tabs": {
+        "info": {
+          "title": "Built-in Pipes",
+          "description": "Angular provides several built-in pipes for common data transformations in templates.",
+          "subtitle": "Common Built-in Pipes:",
+          "features": [
+            "DatePipe - Format dates: {{ date | date:'short' }}",
+            "UpperCasePipe/LowerCasePipe - Change string case",
+            "CurrencyPipe - Format currency: {{ price | currency:'USD' }}",
+            "DecimalPipe/PercentPipe - Format numbers",
+            "JsonPipe - Convert objects to JSON strings",
+            "SlicePipe - Extract portions of arrays or strings"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "<!-- Date formatting -->\n{{ today | date:'fullDate' }}\n{{ today | date:'shortTime' }}\n\n<!-- Currency -->\n{{ price | currency:'USD':'symbol':'1.2-2' }}\n\n<!-- Text transformation -->\n{{ name | uppercase }}\n{{ text | lowercase }}\n\n<!-- Numbers -->\n{{ value | number:'1.2-2' }}\n{{ ratio | percent }}\n\n<!-- JSON display -->\n<pre>{{ data | json }}</pre>"
+          }
+        },
+        "visual": {
+          "title": "Pipe Transformations",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Data Transformation",
+          "description": "Watch pipes transform data in templates!",
+          "animationType": "pipes-builtin"
+        }
+      }
+    },
+    "pipes-custom": {
+      "id": "pipes-custom",
+      "label": "Custom Pipes",
+      "tabs": {
+        "info": {
+          "title": "Custom Pipes",
+          "description": "Create custom pipes to encapsulate reusable data transformations specific to your application.",
+          "subtitle": "Creating Custom Pipes:",
+          "features": [
+            "Implement PipeTransform interface",
+            "Define transform() method",
+            "Accept input value and optional parameters",
+            "Pure pipes (default) vs impure pipes",
+            "Standalone pipes supported"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "@Pipe({ name: 'exponential' })\nexport class ExponentialPipe implements PipeTransform {\n  transform(value: number, exponent = 1): number {\n    return Math.pow(value, exponent);\n  }\n}\n\n// Usage: {{ 2 | exponential:3 }}\n// Output: 8\n\n@Pipe({ name: 'truncate' })\nexport class TruncatePipe implements PipeTransform {\n  transform(value: string, limit = 20, trail = '...'): string {\n    return value.length > limit \n      ? value.substring(0, limit) + trail \n      : value;\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Custom Pipe Flow",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Custom Transformations",
+          "description": "See how custom pipes process and transform data!",
+          "animationType": "pipes-custom"
+        }
+      }
+    },
+    "pipes-async": {
+      "id": "pipes-async",
+      "label": "Async Pipe",
+      "tabs": {
+        "info": {
+          "title": "Async Pipe",
+          "description": "The async pipe subscribes to Observables or Promises and returns the latest emitted value. It automatically unsubscribes when the component is destroyed.",
+          "subtitle": "Async Pipe Benefits:",
+          "features": [
+            "Automatic subscription management",
+            "Automatic unsubscription (prevents memory leaks)",
+            "Works with Observables and Promises",
+            "Triggers change detection on new values",
+            "Simplifies template syntax"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "export class UsersComponent {\n  private http = inject(HttpClient);\n  \n  // Observable that async pipe will subscribe to\n  users$ = this.http.get<User[]>('/api/users');\n}\n\n// Template\n@if (users$ | async; as users) {\n  @for (user of users; track user.id) {\n    <div>{{ user.name }}</div>\n  }\n} @else {\n  <p>Loading users...</p>\n}"
+          }
+        },
+        "visual": {
+          "title": "Async Subscription",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Observable Subscription",
+          "description": "Watch the async pipe subscribe and handle observable emissions!",
+          "animationType": "pipes-async"
+        }
+      }
+    },
+    "pipes-pure": {
+      "id": "pipes-pure",
+      "label": "Pure vs Impure",
+      "tabs": {
+        "info": {
+          "title": "Pure vs Impure Pipes",
+          "description": "Pure pipes only re-execute when input values change. Impure pipes re-execute on every change detection cycle.",
+          "subtitle": "Key Differences:",
+          "features": [
+            "Pure (default): Execute only when input changes",
+            "Pure pipes are more performant",
+            "Impure: Execute on every change detection",
+            "Use impure for mutable data or complex logic",
+            "Set pure: false in @Pipe decorator for impure"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "// Pure pipe (default)\n@Pipe({ name: 'purePipe' })\nexport class PurePipe implements PipeTransform {\n  transform(value: string): string {\n    console.log('Pure pipe executed');\n    return value.toUpperCase();\n  }\n}\n\n// Impure pipe\n@Pipe({ \n  name: 'impurePipe',\n  pure: false \n})\nexport class ImpurePipe implements PipeTransform {\n  transform(items: any[]): any[] {\n    console.log('Impure pipe executed');\n    return items.filter(item => item.active);\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Pipe Execution",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Pure vs Impure",
+          "description": "Compare execution frequency of pure and impure pipes!",
+          "animationType": "pipes-pure"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+"id": "injection-tokens",
+"title": "Injection Tokens",
+"description": "Brief overview of Injection Tokens",
+"subtopics": [
+{
+"id": "injection-tokens-basics",
+"title": "Injection Tokens Basics",
+"tabs": {
+"info": {
+"overview": "Detailed explanation of injection tokens and how they work in Angular.",
+"keyPoints": ["Token is a string that can be used to identify an object.", "Tokens are used for dependency injection."],
+"codeExample": "// TypeScript code example\nexport class MyComponent {\n  constructor(private token: any) {}\n}\n",
+"bestPractices": ["Use tokens to decouple dependencies", "Avoid using magic strings"],
+"commonPitfalls": ["Incorrectly typed token", "Unused tokens"]
+},
+"visual": {
+"diagram": {
+"type": "flowchart",
+"description": "Visual explanation of how injection tokens work in Angular.",
+"elements": [
+{
+"id": "token-definition",
+"label": "Token Definition",
+"type": "rectangle"
+},
+{
+"id": "injector",
+"label": "Injector",
+"type": "rectangle"
+}
+],
+"connections": [
+{
+"from": "token-definition",
+"to": "injector",
+"label": "Injects token"
+}
+]
+},
+"explanation": "How to read this diagram..."
+},
+"animation": {
+"type": "component-lifecycle",
+"title": "Interactive Animation: Injection Tokens in Action",
+"description": "Animation showing the concept of injection tokens in Angular."
+}
+}
+},
+{
+"id": "injection-tokens-advanced",
+"title": "Advanced Topics in Injection Tokens",
+"tabs": {
+"info": {
+"overview": "In-depth look at advanced topics related to injection tokens.",
+"keyPoints": ["Token metadata", "Token providers"],
+"codeExample": "// TypeScript code example\nexport class MyComponent {\n  constructor(private token: any) {}\n}\n",
+"bestPractices": ["Use token metadata for debugging", "Create custom token providers"],
+"commonPitfalls": ["Incorrectly typed token", "Unused tokens"]
+},
+"visual": {
+"diagram": {
+"type": "flowchart",
+"description": "Visual explanation of advanced topics in injection tokens.",
+"elements": [
+{
+"id": "token-metadata",
+"label": "Token Metadata",
+"type": "rectangle"
+},
+{
+"id": "custom-token-provider",
+"label": "Custom Token Provider",
+"type": "rectangle"
+}
+],
+"connections": [
+{
+"from": "token-metadata",
+"to": "custom-token-provider",
+"label": "Uses token metadata"
+}
+]
+},
+"explanation": "How to read this diagram..."
+},
+"animation": {
+"type": "component-lifecycle",
+"title": "Interactive Animation: Advanced Token Concepts",
+"description": "Animation showing the advanced concepts of injection tokens in Angular."
+}
+}
+},
+{
+"id": "injection-tokens-patterns",
+"title": "Patterns for Using Injection Tokens",
+"tabs": {
+"info": {
+"overview": "Best practices and patterns for using injection tokens.",
+"keyPoints": ["Token-based services", "Token-based factories"],
+"codeExample": "// TypeScript code example\nexport class MyComponent {\n  constructor(private token: any) {}\n}\n",
+"bestPractices": ["Use token-based services for reusable logic", "Create custom token providers"],
+"commonPitfalls": ["Incorrectly typed token", "Unused tokens"]
+},
+"visual": {
+"diagram": {
+"type": "flowchart",
+"description": "Visual explanation of patterns for using injection tokens.",
+"elements": [
+{
+"id": "token-based-service",
+"label": "Token-Based Service",
+"type": "rectangle"
+},
+{
+"id": "custom-token-provider",
+"label": "Custom Token Provider",
+"type": "rectangle"
+}
+],
+"connections": [
+{
+"from": "token-based-service",
+"to": "custom-token-provider",
+"label": "Uses token provider"
+}
+]
+},
+"explanation": "How to read this diagram..."
+},
+"animation": {
+"type": "component-lifecycle",
+"title": "Interactive Animation: Patterns for Token-Based Services",
+"description": "Animation showing the patterns for using injection tokens in Angular."
+}
+}
+},
+{
+"id": "injection-tokens-best-practices",
+"title": "Best Practices for Using Injection Tokens",
+"tabs": {
+"info": {
+"overview": "Best practices and guidelines for using injection tokens.",
+"keyPoints": ["Use injection tokens for dependency injection", "Avoid using magic strings"],
+"codeExample": "// TypeScript code example\nexport class MyComponent {\n  constructor(private token: any) {}\n}\n",
+"bestPractices": ["Use tokens to decouple dependencies", "Create custom token providers"],
+"commonPitfalls": ["Incorrectly typed token", "Unused tokens"]
+},
+"visual": {
+"diagram": {
+"type": "flowchart",
+"description": "Visual explanation of best practices for using injection tokens.",
+"elements": [
+{
+"id": "token-definition",
+"label": "Token Definition",
+"type": "rectangle"
+},
+{
+"id": "injector",
+"label": "Injector",
+"type": "rectangle"
+}
+],
+"connections": [
+{
+"from": "token-definition",
+"to": "injector",
+"label": "Injects token"
+}
+]
+},
+"explanation": "How to read this diagram..."
+},
+"animation": {
+"type": "component-lifecycle",
+"title": "Interactive Animation: Best Practices for Token-Based Services",
+"description": "Animation showing the best practices for using injection tokens in Angular."
+}
+}
+}
+]
+}

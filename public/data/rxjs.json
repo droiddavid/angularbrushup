@@ -1,0 +1,166 @@
+{
+  "id": "rxjs",
+  "title": "RxJs",
+  "subTopics": {
+    "basics": {
+      "id": "basics",
+      "label": "Basics",
+      "tabs": {
+        "info": {
+          "title": "Basics",
+          "description": "RxJS (Reactive Extensions for JavaScript) is a JavaScript library that enables you to compose asynchronous and event-based code using observable sequences, allowing for efficient handling of complex behaviors in your Angular application. With RxJS, you can leverage key features such as observable creation, composition, and manipulation; subscription management; error handling; and support for various operators like map, filter, and switchMap. Additionally, it provides access to crucial Angular services, including HTTP requests, routing, and forms, making it an essential tool for building robust and scalable applications in Angular 20+ environments.",
+          "features": [
+            "Observables are the core of RxJS, allowing you to manage streams of data over time.",
+            "Subscriptions allow you to react to changes in observables.",
+            "Operators enable you to transform and manipulate observable sequences."
+          ],
+          "code": {
+            "title": "Example Code",
+            "snippet": "import { interval } from 'rxjs';\nimport { Injectable } from '@angular/core';\nimport { Component } from '@angular/core';\n\n@Injectable({\n  providedIn: 'root'\n})\n@Component({\n  selector: 'app-rxjs-example',\n  template: '<p>Received {{ value }}</p>'\n})\nexport class RxJsExample {\n  value = '';\n\n  constructor() {\n    interval(1000)\n      .subscribe(val => {\n        this.value = val.toString();\n        console.log('Received:', this.value);\n      });\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Visual Representation",
+          "type": "architecture",
+          "diagram": {
+            "type": "architecture",
+            "elements": [
+              "Observable: the source of truth for our data stream",
+              "Subscription: what we use to connect to the observable and react to changes",
+              "Operator: a piece of logic that transforms or manipulates the observable sequence"
+            ],
+            "connections": [
+              "Observable -> Subscription: the subscription connects to the observable to receive updates",
+              "Subscription -> Console: when a new value is received, it's logged to the console"
+            ],
+            "colorScheme": [
+              "#4CAF50",
+              "#2196F3",
+              "#FF9800"
+            ]
+          }
+        },
+        "animation": {
+          "title": "Animation",
+          "description": "Interactive demonstration of Basics",
+          "animationType": "slide",
+          "animationData": {
+            "type": "slide",
+            "steps": [
+              "The observable starts emitting values every 1 second.",
+              "A subscription is made to the observable, and a console log statement is executed for each new value received.",
+              "The animation ends with the last value being logged to the console."
+            ],
+            "duration": 2000,
+            "trigger": "auto"
+          }
+        }
+      }
+    },
+    "advanced": {
+      "id": "advanced",
+      "label": "Advanced",
+      "tabs": {
+        "info": {
+          "title": "Advanced",
+          "description": "Overview of Advanced",
+          "features": [],
+          "code": {
+            "title": "Example Code",
+            "snippet": "// No code example provided"
+          }
+        },
+        "visual": {
+          "title": "Visual Representation",
+          "type": "flowchart",
+          "diagram": {
+            "type": "flowchart",
+            "elements": [
+              "Observable: the source of truth for our data stream",
+              "Subscription: what we use to connect to the observable and react to changes",
+              "Operator: a piece of logic that transforms or manipulates the observable sequence",
+              "Subject: an observable that allows multiple subscriptions"
+            ],
+            "connections": [
+              "Observable -> Subscription: the subscription connects to the observable to receive updates",
+              "Subscription -> Console: when a new value is received, it's logged to the console",
+              "Subject -> Subscription: multiple subscriptions can be made to the subject"
+            ],
+            "colorScheme": [
+              "#4CAF50",
+              "#2196F3",
+              "#FF9800"
+            ]
+          }
+        },
+        "animation": {
+          "title": "Animation",
+          "description": "Interactive demonstration of Advanced",
+          "animationType": "morph",
+          "animationData": {
+            "type": "morph",
+            "steps": [
+              "An observable starts emitting values.",
+              "A subscription is made to the observable, and a console log statement is executed for each new value received.",
+              "A subject is created, and multiple subscriptions are made to it.",
+              "The animation ends with the last value being logged to the console."
+            ],
+            "duration": 4000,
+            "trigger": "auto"
+          }
+        }
+      }
+    },
+    "patterns": {
+      "id": "patterns",
+      "label": "Patterns",
+      "tabs": {
+        "info": {
+          "title": "Patterns",
+          "description": "Overview of Patterns",
+          "features": [],
+          "code": {
+            "title": "Example Code",
+            "snippet": "// No code example provided"
+          }
+        },
+        "visual": {
+          "title": "Visual Representation",
+          "type": "process",
+          "diagram": {
+            "type": "process",
+            "elements": [
+              "Observable: the source of truth for our data stream",
+              "Subscription: what we use to connect to the observable and react to changes",
+              "Operator: a piece of logic that transforms or manipulates the observable sequence"
+            ],
+            "connections": [
+              "Observable -> Operator: the operator is applied to the observable sequence",
+              "Operator -> Subscription: the subscription receives the transformed values from the operator"
+            ],
+            "colorScheme": [
+              "#4CAF50",
+              "#2196F3",
+              "#FF9800"
+            ]
+          }
+        },
+        "animation": {
+          "title": "Animation",
+          "description": "Interactive demonstration of Patterns",
+          "animationType": "pulse",
+          "animationData": {
+            "type": "pulse",
+            "steps": [
+              "An observable starts emitting values.",
+              "A series of operators is applied to the observable sequence, transforming the data.",
+              "The final result is logged to the console."
+            ],
+            "duration": 3000,
+            "trigger": "auto"
+          }
+        }
+      }
+    }
+  }
+}

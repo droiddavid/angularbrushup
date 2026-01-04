@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+}
+
+app-header {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.body-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+app-footer {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+// Global responsive utilities
+@media (max-width: 1920px) {
+  // Television/Large Desktop (1920px+)
+  :host {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 1440px) {
+  // Desktop (1440px - 1920px)
+  :host {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1024px) {
+  // Laptop (1024px - 1440px)
+  :host {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  // Tablet (768px - 1024px)
+  :host {
+    font-size: 14px;
+  }
+  
+  .body-content {
+    padding: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  // Phone (up to 768px)
+  :host {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,344 @@
+<div class="admin-container">
+  <div class="admin-header">
+    <h1>🛠️ Admin Panel - Menu Management</h1>
+    <p class="admin-note">
+      <strong>⚠️ Note:</strong> Changes are stored in memory only and will be lost when you refresh the page. 
+      Use the "Download All Data" button below to save your changes as JSON files.
+    </p>
+    <div class="admin-actions">
+      <button class="btn-download" (click)="downloadAllData()">
+        💾 Download All Data as JSON Files
+      </button>
+      <button class="btn-settings" (click)="navigateToLLMSettings()">
+        ⚙️ LLM Settings
+      </button>
+    </div>
+    @if (saveMessage()) {
+      <div class="save-message" [class.error]="saveMessage().includes('❌')">
+        {{ saveMessage() }}
+      </div>
+    }
+  </div>
+
+  <div class="admin-layout">
+    <!-- Left Panel: Topics List -->
+    <div class="topics-panel">
+      <div class="panel-header">
+        <h2>Topics</h2>
+        <button class="btn-add" (click)="startAddTopic()">
+          ➕ Add Topic
+        </button>
+      </div>
+
+      @if (isAddingTopic()) {
+        <div class="add-form">
+          <h3>New Topic</h3>
+          <div class="form-group">
+            <label>ID (e.g., 'testing'):</label>
+            <input 
+              type="text" 
+              [(ngModel)]="newTopicId"
+              placeholder="unique-id"
+              class="form-control"
+            />
+          </div>
+          <div class="form-group">
+            <label>Title:</label>
+            <input 
+              type="text" 
+              [(ngModel)]="newTopicTitle"
+              placeholder="Topic Title"
+              class="form-control"
+            />
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input 
+                type="checkbox" 
+                [(ngModel)]="showHTMLPreview"
+              />
+              Show HTML preview before saving
+            </label>
+          </div>
+          <div class="form-group ai-toggle">
+            <label>
+              <input 
+                type="checkbox" 
+                [(ngModel)]="useAI"
+                [disabled]="!isLLMConfigured"
+              />
+              <span>🤖 Generate content with AI</span>
+            </label>
+            @if (!isLLMConfigured) {
+              <small class="ai-warning">Configure LLM in settings first</small>
+            }
+            @if (isGenerating()) {
+              <small class="ai-generating">⏳ Generating with AI (30-60 seconds)...</small>
+            }
+          </div>
+          <div class="form-actions">
+            <button class="btn-save" (click)="saveTopic()" [disabled]="isGenerating()">
+              {{ isGenerating() ? 'Generating...' : 'Save' }}
+            </button>
+            <button class="btn-cancel" (click)="cancelAddTopic()" [disabled]="isGenerating()">Cancel</button>
+          </div>
+        </div>
+      }
+
+      <div class="topics-list">
+        @for (topic of topics(); track trackById($index, topic); let i = $index) {
+          <div 
+            class="topic-item"
+            [class.selected]="selectedTopic()?.id === topic.id"
+          >
+            @if (topic.isEditing) {
+              <div class="edit-form">
+                <input 
+                  type="text" 
+                  [(ngModel)]="topic.title"
+                  class="form-control"
+                />
+                <div class="form-actions">
+                  <button class="btn-save-small" (click)="saveTopicEdit(topic)">✓</button>
+                  <button class="btn-cancel-small" (click)="cancelTopicEdit(topic)">✕</button>
+                </div>
+              </div>
+            } @else {
+              <div class="topic-content" (click)="selectTopic(topic)">
+                <div class="topic-info">
+                  <strong>{{ topic.title }}</strong>
+                  <span class="topic-id">{{ topic.id }}</span>
+                  <span class="subtopic-count">
+                    {{ getSubTopicCount(topic) }} subtopics
+                  </span>
+                </div>
+                <div class="topic-actions" (click)="$event.stopPropagation()">
+                  <button 
+                    class="btn-icon" 
+                    (click)="moveTopicUp(i)"
+                    [disabled]="i === 0"
+                    title="Move up"
+                  >
+                    ▲
+                  </button>
+                  <button 
+                    class="btn-icon" 
+                    (click)="moveTopicDown(i)"
+                    [disabled]="i === topics().length - 1"
+                    title="Move down"
+                  >
+                    ▼
+                  </button>
+                  <button 
+                    class="btn-icon btn-edit" 
+                    (click)="editTopic(topic)"
+                    title="Edit"
+                  >
+                    ✏️
+                  </button>
+                  <button 
+                    class="btn-icon btn-visuals" 
+                    (click)="generateVisualsForTopic(topic)"
+                    [disabled]="isGeneratingVisuals()"
+                    [title]="hasVisuals(topic) ? 'Regenerate visuals' : 'Generate visuals'"
+                  >
+                    {{ hasVisuals(topic) ? '🔄' : '🎨' }}
+                  </button>
+                  <button 
+                    class="btn-icon btn-delete" 
+                    (click)="deleteTopic(topic)"
+                    title="Delete"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Middle Panel: SubTopics List -->
+    <div class="subtopics-panel">
+      @if (selectedTopic(); as topic) {
+        <div class="panel-header">
+          <h2>SubTopics - {{ topic.title }}</h2>
+          <button class="btn-add" (click)="startAddSubTopic()">
+            ➕ Add SubTopic
+          </button>
+        </div>
+
+        @if (isAddingSubTopic()) {
+          <div class="add-form">
+            <h3>New SubTopic</h3>
+            <div class="form-group">
+              <label>ID (e.g., 'testing-basics'):</label>
+              <input 
+                type="text" 
+                [(ngModel)]="newSubTopicId"
+                placeholder="unique-subtopic-id"
+                class="form-control"
+              />
+            </div>
+            <div class="form-group">
+              <label>Label:</label>
+              <input 
+                type="text" 
+                [(ngModel)]="newSubTopicLabel"
+                placeholder="SubTopic Label"
+                class="form-control"
+              />
+            </div>
+            <div class="form-actions">
+              <button class="btn-save" (click)="saveSubTopic()">Save</button>
+              <button class="btn-cancel" (click)="cancelAddSubTopic()">Cancel</button>
+            </div>
+          </div>
+        }
+
+        <div class="subtopics-list">
+          @if (subTopics().length === 0) {
+            <div class="empty-state">
+              No subtopics yet. Click "Add SubTopic" to create one.
+            </div>
+          }
+          @for (subTopic of subTopics(); track trackById($index, subTopic)) {
+            <div 
+              class="subtopic-item"
+              [class.selected]="selectedSubTopic()?.id === subTopic.id"
+            >
+              <div class="subtopic-content" (click)="selectSubTopic(subTopic)">
+                <div class="subtopic-info">
+                  <strong>{{ subTopic.label }}</strong>
+                  <span class="subtopic-id">{{ subTopic.id }}</span>
+                  <span class="subsubtopic-count">
+                    {{ getSubSubTopicCount(subTopic) }} sub-items
+                  </span>
+                </div>
+                <div class="subtopic-actions" (click)="$event.stopPropagation()">
+                  <button 
+                    class="btn-icon btn-delete" 
+                    (click)="deleteSubTopic(subTopic)"
+                    title="Delete"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          Select a topic to view its subtopics
+        </div>
+      }
+    </div>
+
+    <!-- Right Panel: Sub-SubTopics List -->
+    <div class="subsubtopics-panel">
+      @if (selectedSubTopic(); as subTopic) {
+        <div class="panel-header">
+          <h2>Sub-Items - {{ subTopic.label }}</h2>
+          <button class="btn-add" (click)="startAddSubSubTopic()">
+            ➕ Add Sub-Item
+          </button>
+        </div>
+
+        @if (isAddingSubSubTopic()) {
+          <div class="add-form">
+            <h3>New Sub-Item</h3>
+            <div class="form-group">
+              <label>ID (e.g., 'writable-signals'):</label>
+              <input 
+                type="text" 
+                [(ngModel)]="newSubSubTopicId"
+                placeholder="unique-sub-item-id"
+                class="form-control"
+              />
+            </div>
+            <div class="form-group">
+              <label>Label:</label>
+              <input 
+                type="text" 
+                [(ngModel)]="newSubSubTopicLabel"
+                placeholder="Sub-Item Label"
+                class="form-control"
+              />
+            </div>
+            <div class="form-actions">
+              <button class="btn-save" (click)="saveSubSubTopic()">Save</button>
+              <button class="btn-cancel" (click)="cancelAddSubSubTopic()">Cancel</button>
+            </div>
+          </div>
+        }
+
+        <div class="subsubtopics-list">
+          @if (subSubTopics().length === 0) {
+            <div class="empty-state">
+              No sub-items yet. Click "Add Sub-Item" to create one.
+            </div>
+          }
+          @for (subSubTopic of subSubTopics(); track trackById($index, subSubTopic)) {
+            <div class="subsubtopic-item">
+              <div class="subsubtopic-content">
+                <div class="subsubtopic-info">
+                  <strong>{{ subSubTopic.label }}</strong>
+                  <span class="subsubtopic-id">{{ subSubTopic.id }}</span>
+                </div>
+                <div class="subsubtopic-actions">
+                  <button 
+                    class="btn-icon btn-delete" 
+                    (click)="deleteSubSubTopic(subSubTopic)"
+                    title="Delete"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </div>
+              <div class="subsubtopic-details">
+                <p>{{ subSubTopic.tabs.info.description }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          Select a subtopic to view its sub-items
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+@if (showPreview()) {
+  <div class="preview-modal">
+    <div class="preview-container">
+      <div class="preview-header">
+        <h2>✨ Generated Content Preview</h2>
+        <button class="btn-close" (click)="closePreview()" [disabled]="isSaving()">✕</button>
+      </div>
+      
+      <div class="preview-content" [innerHTML]="generatedHTML()"></div>
+      
+      <div class="preview-actions">
+        <button class="btn-secondary" (click)="closePreview()" [disabled]="isSaving()">
+          ❌ Cancel
+        </button>
+        <button class="btn-copy" (click)="acceptGeneratedContent()" [disabled]="isSaving()">
+          @if (isSaving()) {
+            ⏳ Saving...
+          } @else {
+            💾 Save to Data Folder
+          }
+        </button>
+      </div>
+      
+      <div class="preview-note">
+        <strong>Note:</strong> This will save the file to <code>public/data/{{ '{' }}topic-id{{ '}' }}.json</code> automatically!
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,84 @@
+.diagram-container {
+  width: 100%;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+
+  h3 {
+    margin: 0 0 20px 0;
+    color: #333;
+    font-size: 1.5rem;
+  }
+
+  .dynamic-diagram {
+    width: 100%;
+    height: auto;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+    .connection-line {
+      transition: stroke-width 0.3s ease;
+      
+      &:hover {
+        stroke-width: 3;
+      }
+    }
+
+    .element-group {
+      cursor: pointer;
+      transition: transform 0.3s ease;
+
+      &:hover {
+        transform: scale(1.05);
+        
+        .element-shape {
+          filter: url(#shadow) brightness(1.1);
+        }
+      }
+
+      .element-shape {
+        transition: all 0.3s ease;
+      }
+
+      .element-label {
+        pointer-events: none;
+        user-select: none;
+      }
+    }
+  }
+
+  .diagram-legend {
+    margin-top: 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #2196F3;
+
+    h4 {
+      margin: 0 0 10px 0;
+      color: #2196F3;
+      font-size: 1.1rem;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+
+      li {
+        padding: 5px 0;
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.5;
+
+        &:before {
+          content: "→";
+          margin-right: 8px;
+          color: #2196F3;
+          font-weight: bold;
+        }
+      }
+    }
+  }
+}

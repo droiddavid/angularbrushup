@@ -1,0 +1,186 @@
+{
+  "id": "view-encapsulation",
+  "title": "View Encapsulation",
+  "subTopics": {
+    "basics": {
+      "id": "basics",
+      "label": "Basics",
+      "tabs": {
+        "info": {
+          "title": "Basics",
+          "description": "In Angular, view encapsulation refers to the process of isolating components from one another, making it easier to manage complex applications. This isolation is achieved by wrapping each component's template and styles in its own scope, preventing them from interfering with other components.",
+          "features": [
+            "Components are isolated from one another using a unique DOM element.",
+            "Each component has its own scope for variables, which helps prevent naming conflicts.",
+            "Encapsulation provides better performance and memory management as it reduces the complexity of the application."
+          ],
+          "code": {
+            "title": "Example Code",
+            "snippet": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-example',\n  template: '<p>Hello, {{ name }}!</p>'\n})\nexport class ExampleComponent {\n  name = 'Angular';\n}"
+          }
+        },
+        "visual": {
+          "title": "Visual Representation",
+          "type": "diagram",
+          "diagram": {
+            "type": "architecture",
+            "elements": [
+              "Component A: A component with its own template and styles, represented by a blue box in the top-left corner of the diagram.",
+              "Component B: Another component with its own template and styles, represented by a red box in the bottom-right corner of the diagram.",
+              "Angular Application: The main application container, represented by a gray rectangle that encompasses both components.",
+              "Stylesheet: A shared stylesheet for the entire application, represented by a green folder icon.",
+              "View Encapsulation: A concept represented by a yellow shield icon, surrounding each component."
+            ],
+            "connections": [
+              "Component A  -> Stylesheet: Uses the shared stylesheet to apply its own styles.",
+              "Stylesheet  -> Component B: Applies the same styles to Component B.",
+              "Component A  -> Angular Application: Is wrapped in the application's scope.",
+              "Component B  -> Angular Application: Is also wrapped in the application's scope."
+            ],
+            "colorScheme": [
+              "#4CAF50",
+              "#2196F3",
+              "#FF9800"
+            ]
+          }
+        },
+        "animation": {
+          "title": "Animation",
+          "description": "Interactive demonstration of Basics",
+          "animationType": "fade",
+          "animationData": {
+            "type": "morph",
+            "steps": [
+              "Initial state: A blue box (Component A) and a red box (Component B) are displayed side-by-side, with no styles applied.",
+              "Transition: The boxes start to change shape, representing the application of styles from the shared stylesheet. Component A's template begins to take shape, while Component B's template remains unchanged.",
+              "Mid-point state: Both components now have their own unique templates, but they still share some styles. The shared stylesheet is still applied, but it's no longer the dominant factor.",
+              "Final state: The animation ends with both components having distinct templates and styles, isolated from each other by view encapsulation."
+            ],
+            "duration": 3000,
+            "trigger": "auto"
+          }
+        }
+      }
+    },
+    "advanced": {
+      "id": "advanced",
+      "label": "Advanced",
+      "tabs": {
+        "info": {
+          "title": "Advanced",
+          "description": "Advanced view encapsulation techniques can be used to further optimize and improve the performance of your application.",
+          "features": [
+            "Using content projection to encapsulate complex templates.",
+            "Implementing structural directives for more granular control over component templates.",
+            "Leveraging Angular's built-in services, such as ChangeDetectorRef, for better change detection."
+          ],
+          "code": {
+            "title": "Example Code",
+            "snippet": "import { Component } from '@angular/core';\nimport { ContentChild } from '@angular/core';\n\n@Component({\n  selector: 'app-example',\n  template: '<ng-content></ng-content>'\n})\nexport class ExampleComponent {\n  @ContentChild() childElement: HTMLElement;\n}"
+          }
+        },
+        "visual": {
+          "title": "Visual Representation",
+          "type": "diagram",
+          "diagram": {
+            "type": "architecture",
+            "elements": [
+              "Component A: A component with its own template and styles, represented by a blue box in the top-left corner of the diagram.",
+              "Component B: Another component with its own template and styles, represented by a red box in the bottom-right corner of the diagram.",
+              "Angular Application: The main application container, represented by a gray rectangle that encompasses both components.",
+              "Stylesheet: A shared stylesheet for the entire application, represented by a green folder icon.",
+              "View Encapsulation: A concept represented by a yellow shield icon, surrounding each component."
+            ],
+            "connections": [
+              "Component A  -> Stylesheet: Uses the shared stylesheet to apply its own styles.",
+              "Stylesheet  -> Component B: Applies the same styles to Component B.",
+              "Component A  -> Angular Application: Is wrapped in the application's scope.",
+              "Component B  -> Angular Application: Is also wrapped in the application's scope."
+            ],
+            "colorScheme": [
+              "#4CAF50",
+              "#2196F3",
+              "#FF9800"
+            ]
+          }
+        },
+        "animation": {
+          "title": "Animation",
+          "description": "Interactive demonstration of Advanced",
+          "animationType": "fade",
+          "animationData": {
+            "type": "morph",
+            "steps": [
+              "Initial state: A blue box (Component A) and a red box (Component B) are displayed side-by-side, with no styles applied.",
+              "Transition: The boxes start to change shape, representing the application of styles from the shared stylesheet. Component A's template begins to take shape, while Component B's template remains unchanged.",
+              "Mid-point state: Both components now have their own unique templates, but they still share some styles. The shared stylesheet is still applied, but it's no longer the dominant factor.",
+              "Final state: The animation ends with both components having distinct templates and styles, isolated from each other by view encapsulation."
+            ],
+            "duration": 3000,
+            "trigger": "auto"
+          }
+        }
+      }
+    },
+    "patterns": {
+      "id": "patterns",
+      "label": "Patterns",
+      "tabs": {
+        "info": {
+          "title": "Patterns",
+          "description": "View encapsulation patterns can be used to achieve specific goals and improve the overall structure of your application.",
+          "features": [
+            "Using the \"Presentational Component\" pattern for simple, reusable UI components.",
+            "Implementing the \"Container Component\" pattern for complex, data-driven components.",
+            "Leveraging the \"Feature Flag\" pattern for toggling component features."
+          ],
+          "code": {
+            "title": "Example Code",
+            "snippet": "import { Component } from '@angular/core';\n\n@Component({\n  selector: 'app-example',\n  template: '<p>{{ message }}</p>'\n})\nexport class ExampleComponent {\n  message = 'Hello, world!';\n}"
+          }
+        },
+        "visual": {
+          "title": "Visual Representation",
+          "type": "diagram",
+          "diagram": {
+            "type": "architecture",
+            "elements": [
+              "Component A: A component with its own template and styles, represented by a blue box in the top-left corner of the diagram.",
+              "Component B: Another component with its own template and styles, represented by a red box in the bottom-right corner of the diagram.",
+              "Angular Application: The main application container, represented by a gray rectangle that encompasses both components.",
+              "Stylesheet: A shared stylesheet for the entire application, represented by a green folder icon.",
+              "View Encapsulation: A concept represented by a yellow shield icon, surrounding each component."
+            ],
+            "connections": [
+              "Component A  -> Stylesheet: Uses the shared stylesheet to apply its own styles.",
+              "Stylesheet  -> Component B: Applies the same styles to Component B.",
+              "Component A  -> Angular Application: Is wrapped in the application's scope.",
+              "Component B  -> Angular Application: Is also wrapped in the application's scope."
+            ],
+            "colorScheme": [
+              "#4CAF50",
+              "#2196F3",
+              "#FF9800"
+            ]
+          }
+        },
+        "animation": {
+          "title": "Animation",
+          "description": "Interactive demonstration of Patterns",
+          "animationType": "fade",
+          "animationData": {
+            "type": "morph",
+            "steps": [
+              "Initial state: A blue box (Component A) and a red box (Component B) are displayed side-by-side, with no styles applied.",
+              "Transition: The boxes start to change shape, representing the application of styles from the shared stylesheet. Component A's template begins to take shape, while Component B's template remains unchanged.",
+              "Mid-point state: Both components now have their own unique templates, but they still share some styles. The shared stylesheet is still applied, but it's no longer the dominant factor.",
+              "Final state: The animation ends with both components having distinct templates and styles, isolated from each other by view encapsulation."
+            ],
+            "duration": 3000,
+            "trigger": "auto"
+          }
+        }
+      }
+    }
+  }
+}

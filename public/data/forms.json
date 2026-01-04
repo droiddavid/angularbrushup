@@ -1,0 +1,132 @@
+{
+  "id": "forms",
+  "title": "Forms",
+  "subTopics": {
+    "forms-reactive": {
+      "id": "forms-reactive",
+      "label": "Reactive Forms",
+      "tabs": {
+        "info": {
+          "title": "Reactive Forms",
+          "description": "Reactive forms provide a model-driven approach to handling form inputs. They're more robust, scalable, and testable than template-driven forms.",
+          "subtitle": "Core Building Blocks:",
+          "features": [
+            "FormControl - Tracks value and validation of individual control",
+            "FormGroup - Tracks value and validation of a group of controls",
+            "FormArray - Tracks value and validation of an array of controls",
+            "FormBuilder - Service for creating form controls",
+            "Explicit data model with immutability"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "export class UserFormComponent {\n  protected readonly form = new FormGroup({\n    name: new FormControl('', Validators.required),\n    email: new FormControl('', [Validators.required, Validators.email]),\n    age: new FormControl(null)\n  });\n\n  onSubmit() {\n    if (this.form.valid) {\n      console.log(this.form.value);\n    }\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Form Structure",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Form Data Flow",
+          "description": "Watch how data flows between form controls, form groups, and the component!",
+          "animationType": "forms"
+        }
+      }
+    },
+    "forms-validation": {
+      "id": "forms-validation",
+      "label": "Validation",
+      "tabs": {
+        "info": {
+          "title": "Form Validation",
+          "description": "Angular provides built-in validators and supports custom validation functions to ensure data integrity before submission.",
+          "subtitle": "Built-in Validators:",
+          "features": [
+            "Validators.required - Field must have a value",
+            "Validators.minLength/maxLength - String length validation",
+            "Validators.min/max - Number range validation",
+            "Validators.email - Email format validation",
+            "Validators.pattern - Regex pattern matching",
+            "Custom validators for complex rules"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "// Custom validator\nfunction passwordStrength(control: AbstractControl) {\n  const value = control.value;\n  if (!value) return null;\n  \n  const hasNumber = /[0-9]/.test(value);\n  const hasUpper = /[A-Z]/.test(value);\n  const hasLower = /[a-z]/.test(value);\n  const isLongEnough = value.length >= 8;\n  \n  const valid = hasNumber && hasUpper && hasLower && isLongEnough;\n  return valid ? null : { weak: true };\n}\n\n// Usage\npassword: new FormControl('', [Validators.required, passwordStrength])"
+          }
+        },
+        "visual": {
+          "title": "Validation Flow",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Validation Process",
+          "description": "See how validators check form inputs and update validation states!",
+          "animationType": "forms-validation"
+        }
+      }
+    },
+    "forms-controls": {
+      "id": "forms-controls",
+      "label": "Form Controls",
+      "tabs": {
+        "info": {
+          "title": "Form Controls",
+          "description": "FormControl is the fundamental building block of reactive forms. It tracks the value and validation status of an individual form control.",
+          "subtitle": "FormControl Features:",
+          "features": [
+            "value - Current value of the control",
+            "valueChanges - Observable of value changes",
+            "status - Validation status (VALID, INVALID, PENDING, DISABLED)",
+            "statusChanges - Observable of status changes",
+            "touched/untouched - User interaction tracking",
+            "dirty/pristine - Modification tracking"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "export class SearchComponent {\n  readonly searchControl = new FormControl('');\n\n  constructor() {\n    // React to value changes\n    this.searchControl.valueChanges\n      .pipe(debounceTime(300))\n      .subscribe(value => {\n        console.log('Search:', value);\n      });\n  }\n\n  clear() {\n    this.searchControl.setValue('');\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Control States",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Control Updates",
+          "description": "Watch FormControl track value changes and validation states in real-time!",
+          "animationType": "forms-controls"
+        }
+      }
+    },
+    "forms-arrays": {
+      "id": "forms-arrays",
+      "label": "Form Arrays",
+      "tabs": {
+        "info": {
+          "title": "Form Arrays",
+          "description": "FormArray manages a dynamic collection of form controls. Perfect for handling lists where users can add or remove items.",
+          "subtitle": "Common Use Cases:",
+          "features": [
+            "Dynamic lists (add/remove items)",
+            "Multiple email addresses",
+            "Phone numbers collection",
+            "Skills or hobbies list",
+            "Order items with quantities"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "export class ContactsComponent {\n  readonly form = new FormGroup({\n    emails: new FormArray([\n      new FormControl('', Validators.email)\n    ])\n  });\n\n  get emails() {\n    return this.form.get('emails') as FormArray;\n  }\n\n  addEmail() {\n    this.emails.push(new FormControl('', Validators.email));\n  }\n\n  removeEmail(index: number) {\n    this.emails.removeAt(index);\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Array Structure",
+          "type": "form-diagram"
+        },
+        "animation": {
+          "title": "Dynamic Forms",
+          "description": "See how FormArray dynamically adds and removes controls!",
+          "animationType": "forms-arrays"
+        }
+      }
+    }
+  }
+}

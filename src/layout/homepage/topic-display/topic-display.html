@@ -1,0 +1,810 @@
+<div class="topic-container">
+  @if (topicData(); as data) {
+    @if (subTopicId()) {
+      <div class="subtopic-banner">
+        <div class="banner-icon">📚</div>
+        <div class="banner-content">
+          <h3>{{ getSubTopicLabel() }}</h3>
+          <p>Now viewing subtopic content</p>
+        </div>
+        <button class="banner-close" (click)="clearSubTopic()">✕</button>
+      </div>
+    }
+    
+    <div class="tabs">
+      <button 
+        (click)="selectTab('info')" 
+        [class.active]="selectedTab() === 'info'">
+        Information & Code
+      </button>
+      <button 
+        (click)="selectTab('visual')" 
+        [class.active]="selectedTab() === 'visual'">
+        Visual Diagram
+      </button>
+      <button 
+        (click)="selectTab('animation')" 
+        [class.active]="selectedTab() === 'animation'">
+        Animation
+      </button>
+    </div>
+
+    <div class="tab-content">
+      @switch (selectedTab()) {
+        @case ('info') {
+          <article>
+            <div class="article-header">
+              <h1>{{ data.tabs.info.title }}</h1>
+              <button 
+                class="btn-edit-toggle" 
+                (click)="toggleEditMode()"
+                [class.active]="editMode()"
+                title="Edit content"
+              >
+                {{ editMode() ? '❌ Cancel' : '✏️ Edit' }}
+              </button>
+            </div>
+
+            @if (editMode()) {
+              <div class="edit-panel">
+                <h3>Edit Section Content</h3>
+                
+                <div class="edit-mode-toggle">
+                  <button 
+                    class="mode-btn"
+                    [class.active]="editModeType() === 'ai'"
+                    (click)="setEditModeType('ai')"
+                  >
+                    🤖 AI Update
+                  </button>
+                  <button 
+                    class="mode-btn"
+                    [class.active]="editModeType() === 'manual'"
+                    (click)="setEditModeType('manual')"
+                  >
+                    ✏️ Manual Edit
+                  </button>
+                </div>
+                
+                <div class="edit-buttons">
+                  <button 
+                    class="btn-edit-field"
+                    [class.active]="editField() === 'overview'"
+                    (click)="startEditField('overview')"
+                  >
+                    📝 Overview
+                  </button>
+                  <button 
+                    class="btn-edit-field"
+                    [class.active]="editField() === 'keyPoints'"
+                    (click)="startEditField('keyPoints')"
+                  >
+                    📌 Key Features
+                  </button>
+                  <button 
+                    class="btn-edit-field"
+                    [class.active]="editField() === 'code'"
+                    (click)="startEditField('code')"
+                  >
+                    💻 Code Example
+                  </button>
+                </div>
+
+                @if (editField()) {
+                  @if (editModeType() === 'ai') {
+                    <div class="edit-form">
+                      <label for="instructions">Instructions for AI:</label>
+                      <textarea 
+                        id="instructions"
+                        [(ngModel)]="editInstructions"
+                        rows="3"
+                        placeholder="E.g., 'Include ALL Angular lifecycle hooks: ngOnChanges, ngOnInit, ngDoCheck, ngAfterContentInit, ngAfterContentChecked, ngAfterViewInit, ngAfterViewChecked, ngOnDestroy'"
+                      ></textarea>
+                      
+                      @if (updateMessage()) {
+                        <div class="update-message" [class.success]="updateMessage().includes('✅')">
+                          {{ updateMessage() }}
+                        </div>
+                      }
+
+                      <div class="edit-actions">
+                        <button 
+                          class="btn-update"
+                          (click)="updateField()"
+                          [disabled]="isUpdating()"
+                        >
+                          {{ isUpdating() ? '⏳ Updating...' : '🚀 Update with AI' }}
+                        </button>
+                        <button 
+                          class="btn-cancel"
+                          (click)="cancelEdit()"
+                          [disabled]="isUpdating()"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="edit-form">
+                      <label for="manual-content">
+                        {{ editField() === 'overview' ? 'Edit Overview Text:' : 
+                           editField() === 'keyPoints' ? 'Edit Features (JSON format):' : 
+                           'Edit Code Example:' }}
+                      </label>
+                      <textarea 
+                        id="manual-content"
+                        [(ngModel)]="manualContent"
+                        [rows]="editField() === 'keyPoints' ? 20 : 10"
+                        class="manual-editor"
+                        [placeholder]="getManualPlaceholder()"
+                      ></textarea>
+                      
+                      <div class="help-text">
+                        @if (editField() === 'keyPoints') {
+                          <p>💡 <strong>For features:</strong> Use JSON array format. Each item can be:</p>
+                          <ul>
+                            <li><strong>Simple string:</strong> <code>"Feature name - description"</code></li>
+                            <li><strong>Detailed object:</strong> 
+                              <pre><code>{{ '{' }}
+  "name": "ngOnChanges",
+  "description": "Brief one-liner",
+  "explanation": "Detailed explanation with HTML",
+  "example": "code example",
+  "useCases": ["use case 1"],
+  "bestPractices": ["tip 1"]
+{{ '}' }}</code></pre>
+                            </li>
+                          </ul>
+                        }
+                      </div>
+                      
+                      @if (updateMessage()) {
+                        <div class="update-message" [class.success]="updateMessage().includes('✅')">
+                          {{ updateMessage() }}
+                        </div>
+                      }
+
+                      <div class="edit-actions">
+                        <button 
+                          class="btn-update"
+                          (click)="saveManualEdit()"
+                          [disabled]="isUpdating()"
+                        >
+                          {{ isUpdating() ? '⏳ Saving...' : '💾 Save Changes' }}
+                        </button>
+                        <button 
+                          class="btn-cancel"
+                          (click)="cancelEdit()"
+                          [disabled]="isUpdating()"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  }
+                }
+              </div>
+            }
+
+            <p>{{ data.tabs.info.description }}</p>
+            @if (data.tabs.info.subtitle) {
+              <h3>{{ data.tabs.info.subtitle }}</h3>
+            } @else {
+              <h3>Key Features:</h3>
+            }
+            <ul>
+              @for (feature of data.tabs.info.features; track $index) {
+                <li 
+                  [class.clickable]="isFeatureDetail(feature)"
+                  (click)="onFeatureClick(feature)"
+                  [title]="isFeatureDetail(feature) ? 'Click for detailed explanation' : ''">
+                  {{ getFeatureName(feature) }}
+                  @if (isFeatureDetail(feature)) {
+                    <span class="detail-icon">📖</span>
+                  }
+                </li>
+              }
+            </ul>
+            <h3>{{ data.tabs.info.code.title }}</h3>
+            <pre><code>{{ data.tabs.info.code.snippet }}</code></pre>
+          </article>
+        }
+        @case ('visual') {
+          <article>
+            <h1>{{ data.tabs.visual.title }}</h1>
+            
+            <!-- Use dynamic diagram if data is available -->
+            @if (data.tabs.visual.diagram) {
+              <app-dynamic-diagram 
+                [diagramData]="data.tabs.visual.diagram"
+                [title]="data.tabs.visual.title"
+              />
+            } @else {
+              <!-- Fallback to hardcoded diagrams for legacy topics -->
+              <div class="visual-diagram-container">
+              @switch (data.tabs.visual.type) {
+                
+                <!-- COMPONENT LIFECYCLE HOOKS -->
+                @case ('component-lifecycle') {
+                  <svg class="diagram-svg" viewBox="0 0 800 850" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="lifecycleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                      </linearGradient>
+                      <marker id="lifecycleArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                      </marker>
+                      <marker id="lifecycleArrowYellow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#eab308" />
+                      </marker>
+                      <marker id="lifecycleArrowOrange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#f97316" />
+                      </marker>
+                      <marker id="lifecycleArrowRed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#ef4444" />
+                      </marker>
+                    </defs>
+                    
+                    <!-- Title -->
+                    <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#667eea">Complete Lifecycle Sequence</text>
+                    
+                    <!-- Constructor - Light Green -->
+                    <rect x="280" y="60" width="240" height="55" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                    <text x="400" y="85" text-anchor="middle" font-size="14" font-weight="bold" fill="#059669">constructor()</text>
+                    <text x="400" y="102" text-anchor="middle" font-size="10" fill="#555">Component Instance Created</text>
+                    
+                    <path d="M 400 115 L 400 145" stroke="#10b981" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngOnChanges - Dark Green -->
+                    <rect x="280" y="145" width="240" height="55" rx="8" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                    <text x="400" y="170" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">ngOnChanges()</text>
+                    <text x="400" y="187" text-anchor="middle" font-size="10" fill="#555">Input Properties Changed</text>
+                    
+                    <path d="M 400 200 L 400 230" stroke="#16a34a" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngOnInit - Dark Green -->
+                    <rect x="280" y="230" width="240" height="55" rx="8" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                    <text x="400" y="255" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">ngOnInit()</text>
+                    <text x="400" y="272" text-anchor="middle" font-size="10" fill="#555">Initialize Component</text>
+                    
+                    <path d="M 400 285 L 400 315" stroke="#16a34a" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngDoCheck - Yellow -->
+                    <rect x="280" y="315" width="240" height="55" rx="8" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+                    <text x="400" y="340" text-anchor="middle" font-size="14" font-weight="bold" fill="#ca8a04">ngDoCheck()</text>
+                    <text x="400" y="357" text-anchor="middle" font-size="10" fill="#555">Change Detection Run</text>
+                    
+                    <!-- Loop arrow for ngDoCheck -->
+                    <path d="M 530 342 Q 590 342 590 312 Q 590 282 530 282" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#lifecycleArrowYellow)"/>
+                    <text x="600" y="317" font-size="9" fill="#ca8a04">every CD</text>
+                    <text x="600" y="330" font-size="9" fill="#ca8a04">cycle</text>
+                    
+                    <path d="M 400 370 L 400 400" stroke="#eab308" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngAfterContentInit - Light Orange -->
+                    <rect x="280" y="400" width="240" height="55" rx="8" fill="#fed7aa" stroke="#f97316" stroke-width="2"/>
+                    <text x="400" y="425" text-anchor="middle" font-size="14" font-weight="bold" fill="#ea580c">ngAfterContentInit()</text>
+                    <text x="400" y="442" text-anchor="middle" font-size="10" fill="#555">Content Projected</text>
+                    
+                    <path d="M 400 455 L 400 485" stroke="#f97316" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngAfterContentChecked - Orange -->
+                    <rect x="280" y="485" width="240" height="55" rx="8" fill="#fb923c" stroke="#f97316" stroke-width="2"/>
+                    <text x="400" y="510" text-anchor="middle" font-size="14" font-weight="bold" fill="#ea580c">ngAfterContentChecked()</text>
+                    <text x="400" y="527" text-anchor="middle" font-size="10" fill="#555">Content Checked</text>
+                    
+                    <!-- Loop arrow for ngAfterContentChecked -->
+                    <path d="M 530 512 Q 590 512 590 482 Q 590 452 530 452" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#lifecycleArrowOrange)"/>
+                    <text x="600" y="487" font-size="9" fill="#ea580c">every CD</text>
+                    <text x="600" y="500" font-size="9" fill="#ea580c">cycle</text>
+                    
+                    <path d="M 400 540 L 400 570" stroke="#f97316" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngAfterViewInit - Dark Orange -->
+                    <rect x="280" y="570" width="240" height="55" rx="8" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+                    <text x="400" y="595" text-anchor="middle" font-size="14" font-weight="bold" fill="#c2410c">ngAfterViewInit()</text>
+                    <text x="400" y="612" text-anchor="middle" font-size="10" fill="#555">View Initialized</text>
+                    
+                    <path d="M 400 625 L 400 655" stroke="#ea580c" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngAfterViewChecked - Light Red -->
+                    <rect x="280" y="655" width="240" height="55" rx="8" fill="#fca5a5" stroke="#ef4444" stroke-width="2"/>
+                    <text x="400" y="680" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">ngAfterViewChecked()</text>
+                    <text x="400" y="697" text-anchor="middle" font-size="10" fill="#555">View Checked</text>
+                    
+                    <!-- Loop arrow for ngAfterViewChecked -->
+                    <path d="M 530 682 Q 590 682 590 652 Q 590 622 530 622" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#lifecycleArrowRed)"/>
+                    <text x="600" y="657" font-size="9" fill="#dc2626">every CD</text>
+                    <text x="600" y="670" font-size="9" fill="#dc2626">cycle</text>
+                    
+                    <path d="M 400 710 L 400 745" stroke="#ef4444" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+                    
+                    <!-- ngOnDestroy - Red -->
+                    <rect x="280" y="745" width="240" height="55" rx="8" fill="#ef4444" stroke="#dc2626" stroke-width="2"/>
+                    <text x="400" y="770" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">ngOnDestroy()</text>
+                    <text x="400" y="787" text-anchor="middle" font-size="10" fill="#fff">Cleanup Before Destruction</text>
+                    
+                    <!-- Legend -->
+                    <rect x="50" y="320" width="200" height="140" rx="8" fill="#f7fafc" stroke="#999" stroke-width="1"/>
+                    <text x="150" y="340" text-anchor="middle" font-size="11" font-weight="bold" fill="#333">Lifecycle Phases</text>
+                    <rect x="60" y="350" width="15" height="15" rx="3" fill="#d1fae5" stroke="#10b981" stroke-width="1"/>
+                    <text x="82" y="361" font-size="9" fill="#555">Creation</text>
+                    <rect x="60" y="370" width="15" height="15" rx="3" fill="#86efac" stroke="#16a34a" stroke-width="1"/>
+                    <text x="82" y="381" font-size="9" fill="#555">Initialization</text>
+                    <rect x="60" y="390" width="15" height="15" rx="3" fill="#fef08a" stroke="#eab308" stroke-width="1"/>
+                    <text x="82" y="401" font-size="9" fill="#555">Change Detection</text>
+                    <rect x="60" y="410" width="15" height="15" rx="3" fill="#fed7aa" stroke="#f97316" stroke-width="1"/>
+                    <text x="82" y="421" font-size="9" fill="#555">Content Hooks</text>
+                    <rect x="60" y="430" width="15" height="15" rx="3" fill="#fb923c" stroke="#ea580c" stroke-width="1"/>
+                    <text x="82" y="441" font-size="9" fill="#555">View Hooks</text>
+                    <rect x="60" y="450" width="15" height="15" rx="3" fill="#ef4444" stroke="#dc2626" stroke-width="1"/>
+                    <text x="82" y="461" font-size="9" fill="#555">Destruction</text>
+                  </svg>
+                }
+                
+                <!-- COMPONENT SIGNALS -->
+                @case ('component-signals') {
+                  <svg class="diagram-svg" viewBox="0 0 700 450" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="signalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                      </linearGradient>
+                      <marker id="signalArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                      </marker>
+                    </defs>
+                    
+                    <!-- Title -->
+                    <text x="350" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#667eea">Signal Reactivity Flow</text>
+                    
+                    <!-- Signal Source -->
+                    <circle cx="120" cy="150" r="60" fill="#e0e7ff" stroke="#667eea" stroke-width="3"/>
+                    <text x="120" y="145" text-anchor="middle" font-size="14" font-weight="bold" fill="#667eea">signal()</text>
+                    <text x="120" y="165" text-anchor="middle" font-size="12" fill="#555">count = 0</text>
+                    
+                    <!-- Arrow to Computed 1 -->
+                    <path d="M 180 120 L 280 90" stroke="#667eea" stroke-width="2" marker-end="url(#signalArrow)"/>
+                    
+                    <!-- Computed 1 -->
+                    <rect x="280" y="60" width="150" height="60" rx="8" fill="#c7d2fe" stroke="#764ba2" stroke-width="2"/>
+                    <text x="355" y="85" text-anchor="middle" font-size="13" font-weight="bold" fill="#764ba2">computed()</text>
+                    <text x="355" y="105" text-anchor="middle" font-size="11" fill="#555">double = count * 2</text>
+                    
+                    <!-- Arrow to Computed 2 -->
+                    <path d="M 180 150 L 270 150" stroke="#667eea" stroke-width="2" marker-end="url(#signalArrow)"/>
+                    
+                    <!-- Computed 2 -->
+                    <rect x="280" y="140" width="150" height="60" rx="8" fill="#c7d2fe" stroke="#764ba2" stroke-width="2"/>
+                    <text x="355" y="165" text-anchor="middle" font-size="13" font-weight="bold" fill="#764ba2">computed()</text>
+                    <text x="355" y="185" text-anchor="middle" font-size="11" fill="#555">isEven = count % 2</text>
+                    
+                    <!-- Arrow to Effect -->
+                    <path d="M 180 180 L 280 230" stroke="#667eea" stroke-width="2" marker-end="url(#signalArrow)"/>
+                    
+                    <!-- Effect -->
+                    <rect x="280" y="220" width="150" height="60" rx="8" fill="#a5b4fc" stroke="#667eea" stroke-width="2"/>
+                    <text x="355" y="245" text-anchor="middle" font-size="13" font-weight="bold" fill="#667eea">effect()</text>
+                    <text x="355" y="265" text-anchor="middle" font-size="11" fill="#555">Side Effects</text>
+                    
+                    <!-- Update action -->
+                    <rect x="50" y="280" width="140" height="50" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="120" y="300" text-anchor="middle" font-size="12" font-weight="bold" fill="#f59e0b">count.update()</text>
+                    <text x="120" y="318" text-anchor="middle" font-size="10" fill="#555">Trigger Change</text>
+                    
+                    <!-- Update arrow -->
+                    <path d="M 120 280 Q 120 220 120 210" stroke="#f59e0b" stroke-width="2" marker-end="url(#signalArrow)" stroke-dasharray="5,5"/>
+                    
+                    <!-- Reactive flow indicator -->
+                    <text x="350" y="360" text-anchor="middle" font-size="13" fill="#764ba2" font-style="italic">⚡ All computed values update automatically!</text>
+                    
+                    <!-- Template updates -->
+                    <rect x="480" y="120" width="180" height="100" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+                    <text x="570" y="145" text-anchor="middle" font-size="13" font-weight="bold" fill="#22c55e">Template Updates</text>
+                    <text x="570" y="170" text-anchor="middle" font-size="11" fill="#555">{{ '{' }}{{ '{' }} count() {{ '}' }}{{ '}' }}</text>
+                    <text x="570" y="190" text-anchor="middle" font-size="11" fill="#555">{{ '{' }}{{ '{' }} double() {{ '}' }}{{ '}' }}</text>
+                    <text x="570" y="210" text-anchor="middle" font-size="11" fill="#555">{{ '{' }}{{ '{' }} isEven() {{ '}' }}{{ '}' }}</text>
+                    
+                    <!-- Arrows to template -->
+                    <path d="M 430 90 L 470 150" stroke="#22c55e" stroke-width="2" marker-end="url(#signalArrow)"/>
+                    <path d="M 430 170 L 470 170" stroke="#22c55e" stroke-width="2" marker-end="url(#signalArrow)"/>
+                  </svg>
+                }
+                
+                <!-- COMPONENT TEMPLATES -->
+                @case ('component-templates') {
+                  <svg class="diagram-svg" viewBox="0 0 700 500" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="templateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                      </linearGradient>
+                      <marker id="templateArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                      </marker>
+                      <marker id="templateArrowRev" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto">
+                        <polygon points="10 0, 0 3, 10 6" fill="#764ba2" />
+                      </marker>
+                    </defs>
+                    
+                    <!-- Title -->
+                    <text x="350" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#667eea">Template Binding Types</text>
+                    
+                    <!-- Component on left -->
+                    <rect x="50" y="80" width="200" height="350" rx="10" fill="#e0e7ff" stroke="#667eea" stroke-width="2"/>
+                    <text x="150" y="110" text-anchor="middle" font-size="14" font-weight="bold" fill="#667eea">Component Class</text>
+                    
+                    <text x="70" y="140" font-size="12" fill="#555">title = 'Hello'</text>
+                    <text x="70" y="180" font-size="12" fill="#555">color = 'blue'</text>
+                    <text x="70" y="220" font-size="12" fill="#555">isActive = true</text>
+                    <text x="70" y="260" font-size="12" fill="#555">name = 'User'</text>
+                    <text x="70" y="310" font-size="12" fill="#555">handleClick() {{ '{' }}</text>
+                    <text x="80" y="330" font-size="11" fill="#666">  console.log()</text>
+                    <text x="70" y="350" font-size="12" fill="#555">{{ '}' }}</text>
+                    
+                    <!-- Template on right -->
+                    <rect x="450" y="80" width="200" height="350" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="550" y="110" text-anchor="middle" font-size="14" font-weight="bold" fill="#f59e0b">Template HTML</text>
+                    
+                    <text x="470" y="140" font-size="11" fill="#555">&lt;h1&gt;{{ '{' }}{{ '{' }}title{{ '}' }}{{ '}' }}&lt;/h1&gt;</text>
+                    <text x="470" y="180" font-size="11" fill="#555">&lt;div [style]="color"&gt;</text>
+                    <text x="470" y="220" font-size="11" fill="#555">&lt;div [class.active]=</text>
+                    <text x="480" y="235" font-size="11" fill="#555">"isActive"&gt;</text>
+                    <text x="470" y="275" font-size="11" fill="#555">&lt;input [(ngModel)]=</text>
+                    <text x="480" y="290" font-size="11" fill="#555">"name"/&gt;</text>
+                    <text x="470" y="330" font-size="11" fill="#555">&lt;button (click)=</text>
+                    <text x="480" y="345" font-size="11" fill="#555">"handleClick()"&gt;</text>
+                    
+                    <!-- Interpolation arrow -->
+                    <path d="M 250 135 L 440 135" stroke="#667eea" stroke-width="2" marker-end="url(#templateArrow)"/>
+                    <text x="345" y="125" text-anchor="middle" font-size="10" fill="#667eea">Interpolation</text>
+                    
+                    <!-- Property binding arrow -->
+                    <path d="M 250 175 L 440 175" stroke="#667eea" stroke-width="2" marker-end="url(#templateArrow)"/>
+                    <text x="345" y="165" text-anchor="middle" font-size="10" fill="#667eea">Property Binding</text>
+                    
+                    <!-- Attribute binding arrow -->
+                    <path d="M 250 220 L 440 220" stroke="#667eea" stroke-width="2" marker-end="url(#templateArrow)"/>
+                    <text x="345" y="210" text-anchor="middle" font-size="10" fill="#667eea">Attribute Binding</text>
+                    
+                    <!-- Two-way binding -->
+                    <path d="M 250 265 L 440 265" stroke="#667eea" stroke-width="2" marker-end="url(#templateArrow)"/>
+                    <path d="M 250 280 L 440 280" stroke="#764ba2" stroke-width="2" marker-start="url(#templateArrowRev)"/>
+                    <text x="345" y="255" text-anchor="middle" font-size="10" fill="#764ba2">Two-way Binding</text>
+                    
+                    <!-- Event binding arrow -->
+                    <path d="M 250 330 L 440 330" stroke="#764ba2" stroke-width="2" marker-start="url(#templateArrowRev)"/>
+                    <text x="345" y="320" text-anchor="middle" font-size="10" fill="#764ba2">Event Binding</text>
+                    
+                    <!-- Legend -->
+                    <rect x="250" y="450" width="200" height="35" rx="5" fill="#f7fafc" stroke="#999" stroke-width="1"/>
+                    <path d="M 265 465 L 295 465" stroke="#667eea" stroke-width="2" marker-end="url(#templateArrow)"/>
+                    <text x="305" y="470" font-size="10" fill="#555">Component → Template</text>
+                    <path d="M 385 465 L 415 465" stroke="#764ba2" stroke-width="2" marker-start="url(#templateArrowRev)"/>
+                    <text x="425" y="470" font-size="10" fill="#555">Template → Component</text>
+                  </svg>
+                }
+                
+                <!-- COMPONENT STYLES -->
+                @case ('component-styles') {
+                  <svg class="diagram-svg" viewBox="0 0 700 450" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="styleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                      </linearGradient>
+                    </defs>
+                    
+                    <!-- Title -->
+                    <text x="350" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#667eea">Style Encapsulation</text>
+                    
+                    <!-- Component 1 with encapsulated styles -->
+                    <rect x="80" y="70" width="250" height="150" rx="10" fill="#e0e7ff" stroke="#667eea" stroke-width="3"/>
+                    <text x="205" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#667eea">Component A (Encapsulated)</text>
+                    
+                    <rect x="100" y="110" width="210" height="50" rx="5" fill="#fff" stroke="#667eea" stroke-width="1"/>
+                    <text x="110" y="128" font-size="11" fill="#555">styles: [`</text>
+                    <text x="120" y="145" font-size="11" fill="#764ba2">  h1 {{ '{' }} color: blue; {{ '}' }}</text>
+                    <text x="110" y="155" font-size="11" fill="#555">`]</text>
+                    
+                    <rect x="100" y="170" width="210" height="35" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                    <text x="205" y="192" text-anchor="middle" font-size="12" fill="#0066cc" font-weight="bold">This is blue!</text>
+                    
+                    <!-- Component 2 with different styles -->
+                    <rect x="370" y="70" width="250" height="150" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+                    <text x="495" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#f59e0b">Component B (Encapsulated)</text>
+                    
+                    <rect x="390" y="110" width="210" height="50" rx="5" fill="#fff" stroke="#f59e0b" stroke-width="1"/>
+                    <text x="400" y="128" font-size="11" fill="#555">styles: [`</text>
+                    <text x="410" y="145" font-size="11" fill="#764ba2">  h1 {{ '{' }} color: red; {{ '}' }}</text>
+                    <text x="400" y="155" font-size="11" fill="#555">`]</text>
+                    
+                    <rect x="390" y="170" width="210" height="35" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                    <text x="495" y="192" text-anchor="middle" font-size="12" fill="#dc2626" font-weight="bold">This is red!</text>
+                    
+                    <!-- Isolation barrier -->
+                    <path d="M 350 80 L 350 215" stroke="#999" stroke-width="3" stroke-dasharray="10,5"/>
+                    <text x="355" y="150" font-size="11" fill="#999" transform="rotate(90 355 150)">Isolation</text>
+                    
+                    <!-- ViewEncapsulation explanation -->
+                    <rect x="80" y="260" width="540" height="160" rx="10" fill="#f7fafc" stroke="#999" stroke-width="2"/>
+                    <text x="350" y="285" text-anchor="middle" font-size="14" font-weight="bold" fill="#667eea">ViewEncapsulation Options</text>
+                    
+                    <!-- Emulated -->
+                    <circle cx="130" cy="320" r="8" fill="#667eea"/>
+                    <text x="145" y="325" font-size="12" font-weight="bold" fill="#667eea">Emulated (Default)</text>
+                    <text x="145" y="340" font-size="10" fill="#555">Scoped using attribute selectors</text>
+                    <text x="145" y="355" font-size="10" fill="#666">[_ngcontent-abc] h1 {{ '{' }} color: blue; {{ '}' }}</text>
+                    
+                    <!-- None -->
+                    <circle cx="420" cy="320" r="8" fill="#f59e0b"/>
+                    <text x="435" y="325" font-size="12" font-weight="bold" fill="#f59e0b">None</text>
+                    <text x="435" y="340" font-size="10" fill="#555">Global styles (no encapsulation)</text>
+                    <text x="435" y="355" font-size="10" fill="#666">h1 {{ '{' }} color: blue; {{ '}' }}</text>
+                    
+                    <!-- ShadowDom -->
+                    <circle cx="130" cy="380" r="8" fill="#764ba2"/>
+                    <text x="145" y="385" font-size="12" font-weight="bold" fill="#764ba2">ShadowDom</text>
+                    <text x="145" y="400" font-size="10" fill="#555">Native Shadow DOM encapsulation</text>
+                    
+                    <!-- Benefit callout -->
+                    <text x="350" y="435" text-anchor="middle" font-size="11" fill="#667eea" font-style="italic">✓ Prevents style conflicts between components</text>
+                  </svg>
+                }
+                
+                @case ('component-diagram') {
+                  <svg class="diagram-svg" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Component Structure Diagram -->
+                    <defs>
+                      <linearGradient id="componentGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                      </linearGradient>
+                    </defs>
+                    
+                    <!-- Component Box -->
+                    <rect x="150" y="50" width="300" height="180" rx="10" fill="url(#componentGrad)" opacity="0.1" stroke="#667eea" stroke-width="2"/>
+                    <text x="300" y="80" text-anchor="middle" font-size="18" font-weight="bold" fill="#667eea">Component</text>
+                    
+                    <!-- Template Section -->
+                    <rect x="170" y="95" width="260" height="40" rx="5" fill="#fff" stroke="#667eea" stroke-width="1.5"/>
+                    <text x="190" y="110" font-size="12" font-weight="bold" fill="#333">Template</text>
+                    <text x="190" y="125" font-size="11" fill="#666">&lt;h1&gt;{{ '{' }}{{ '{' }}title{{ '}' }}{{ '}' }}&lt;/h1&gt;</text>
+                    
+                    <!-- Class Section -->
+                    <rect x="170" y="145" width="260" height="40" rx="5" fill="#fff" stroke="#764ba2" stroke-width="1.5"/>
+                    <text x="190" y="160" font-size="12" font-weight="bold" fill="#333">Class</text>
+                    <text x="190" y="175" font-size="11" fill="#666">title = signal('Hello')</text>
+                    
+                    <!-- Styles Section -->
+                    <rect x="170" y="195" width="260" height="40" rx="5" fill="#fff" stroke="#667eea" stroke-width="1.5"/>
+                    <text x="190" y="210" font-size="12" font-weight="bold" fill="#333">Styles</text>
+                    <text x="190" y="225" font-size="11" fill="#666">h1 {{ '{' }} color: blue {{ '}' }}</text>
+                    
+                    <!-- Arrow Down -->
+                    <path d="M 300 240 L 300 280" stroke="#667eea" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+                    <text x="300" y="265" text-anchor="middle" font-size="12" fill="#667eea">renders to</text>
+                    
+                    <!-- Browser Output -->
+                    <rect x="150" y="290" width="300" height="80" rx="10" fill="#f7fafc" stroke="#667eea" stroke-width="2"/>
+                    <rect x="150" y="290" width="300" height="25" rx="10 10 0 0" fill="#667eea"/>
+                    <text x="300" y="308" text-anchor="middle" font-size="12" fill="#fff">Browser View</text>
+                    <text x="300" y="345" text-anchor="middle" font-size="16" font-weight="bold" fill="#0066cc">Hello</text>
+                    
+                    <!-- Arrow marker -->
+                    <defs>
+                      <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                      </marker>
+                    </defs>
+                  </svg>
+                }
+                @case ('router-diagram') {
+                  <svg class="diagram-svg" viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Router Flow Diagram -->
+                    <defs>
+                      <linearGradient id="routerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                      </linearGradient>
+                    </defs>
+                    
+                    <!-- URL Box -->
+                    <rect x="50" y="100" width="120" height="80" rx="8" fill="#fff" stroke="#667eea" stroke-width="2"/>
+                    <text x="110" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#667eea">URL</text>
+                    <text x="110" y="145" text-anchor="middle" font-size="12" fill="#333">/home</text>
+                    
+                    <!-- Arrow 1 -->
+                    <path d="M 170 140 L 220 140" stroke="#667eea" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                    
+                    <!-- Router Box -->
+                    <rect x="220" y="100" width="120" height="80" rx="8" fill="#fff" stroke="#764ba2" stroke-width="2"/>
+                    <text x="280" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#764ba2">Router</text>
+                    <text x="280" y="145" text-anchor="middle" font-size="11" fill="#333">Matches</text>
+                    <text x="280" y="160" text-anchor="middle" font-size="11" fill="#333">Route</text>
+                    
+                    <!-- Arrow 2 -->
+                    <path d="M 340 140 L 390 140" stroke="#667eea" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                    
+                    <!-- Component Box -->
+                    <rect x="390" y="100" width="120" height="80" rx="8" fill="#fff" stroke="#667eea" stroke-width="2"/>
+                    <text x="450" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#667eea">Component</text>
+                    <text x="450" y="145" text-anchor="middle" font-size="12" fill="#333">HomePage</text>
+                    
+                    <!-- Arrow 3 -->
+                    <path d="M 510 140 L 560 140" stroke="#667eea" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                    
+                    <!-- Outlet Box -->
+                    <rect x="560" y="100" width="120" height="80" rx="8" fill="#fff" stroke="#764ba2" stroke-width="2"/>
+                    <text x="620" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#764ba2">Outlet</text>
+                    <text x="620" y="145" text-anchor="middle" font-size="10" fill="#333">&lt;router-outlet/&gt;</text>
+                    
+                    <!-- Render area -->
+                    <rect x="200" y="220" width="300" height="100" rx="8" fill="#f7fafc" stroke="#667eea" stroke-width="2" stroke-dasharray="5,5"/>
+                    <text x="350" y="245" text-anchor="middle" font-size="12" fill="#667eea">Rendered Component</text>
+                    <text x="350" y="280" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">HomePage Content Here</text>
+                    
+                    <defs>
+                      <marker id="arrowhead2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                      </marker>
+                    </defs>
+                  </svg>
+                }
+                @case ('form-diagram') {
+                  <svg class="diagram-svg" viewBox="0 0 600 450" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Form Layers Diagram -->
+                    <!-- Template Layer -->
+                    <rect x="150" y="50" width="300" height="80" rx="8" fill="#fff" stroke="#667eea" stroke-width="2"/>
+                    <text x="300" y="75" text-anchor="middle" font-size="14" font-weight="bold" fill="#667eea">Template Layer</text>
+                    <text x="300" y="95" text-anchor="middle" font-size="11" fill="#333">&lt;input [formControl]="name"/&gt;</text>
+                    <text x="300" y="110" text-anchor="middle" font-size="11" fill="#333">&lt;input [formControl]="email"/&gt;</text>
+                    
+                    <!-- Bidirectional Arrow -->
+                    <path d="M 300 130 L 300 170" stroke="#764ba2" stroke-width="2" marker-end="url(#arrowhead3)"/>
+                    <path d="M 310 140 L 310 160" stroke="#764ba2" stroke-width="2" marker-start="url(#arrowhead3)"/>
+                    <text x="320" y="155" font-size="11" fill="#764ba2">Two-way Binding</text>
+                    
+                    <!-- Component Layer -->
+                    <rect x="150" y="180" width="300" height="90" rx="8" fill="#fff" stroke="#764ba2" stroke-width="2"/>
+                    <text x="300" y="205" text-anchor="middle" font-size="14" font-weight="bold" fill="#764ba2">Component Layer</text>
+                    <text x="300" y="225" text-anchor="middle" font-size="12" fill="#333">FormGroup</text>
+                    <text x="220" y="245" font-size="11" fill="#666">├─ name: FormControl</text>
+                    <text x="220" y="260" font-size="11" fill="#666">└─ email: FormControl</text>
+                    
+                    <!-- Arrow Down -->
+                    <path d="M 300 270 L 300 310" stroke="#667eea" stroke-width="2" marker-end="url(#arrowhead3)"/>
+                    <text x="320" y="295" font-size="11" fill="#667eea">Form Value</text>
+                    
+                    <!-- Value Layer -->
+                    <rect x="150" y="320" width="300" height="80" rx="8" fill="#f7fafc" stroke="#667eea" stroke-width="2"/>
+                    <text x="300" y="345" text-anchor="middle" font-size="14" font-weight="bold" fill="#667eea">Form Data</text>
+                    <text x="300" y="370" text-anchor="middle" font-size="11" fill="#333">{{ '{' }} name: 'John',</text>
+                    <text x="300" y="385" text-anchor="middle" font-size="11" fill="#333">email: 'john@example.com' {{ '}' }}</text>
+                    
+                    <defs>
+                      <marker id="arrowhead3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                      </marker>
+                    </defs>
+                  </svg>
+                }
+                @default {
+                  <div class="diagram-placeholder">
+                    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="50" y="50" width="300" height="200" rx="10" fill="#f7fafc" stroke="#667eea" stroke-width="2"/>
+                      <text x="200" y="140" text-anchor="middle" font-size="16" fill="#667eea">Visual Diagram</text>
+                      <text x="200" y="170" text-anchor="middle" font-size="12" fill="#999">{{ data.tabs.visual.title }}</text>
+                    </svg>
+                  </div>
+                }
+              }
+            </div>
+            }
+          </article>
+        }
+        @case ('animation') {
+          <article>
+            <h1>{{ data.tabs.animation.title }}</h1>
+            <p class="animation-description" [innerHTML]="data.tabs.animation.description"></p>
+            
+            <!-- Use dynamic animation if data is available -->
+            @if (data.tabs.animation.animationData) {
+              <app-dynamic-animation 
+                [animationData]="data.tabs.animation.animationData"
+                [title]="data.tabs.animation.title"
+              />
+            } @else {
+              <!-- Fallback to hardcoded animations for legacy topics -->
+            @switch (data.tabs.animation.animationType) {
+              @case ('component') {
+                <app-component-animation />
+              }
+              @case ('lifecycle') {
+                <app-lifecycle-animation />
+              }
+              @case ('signals') {
+                <app-signals-animation />
+              }
+              @case ('templates') {
+                <app-templates-animation />
+              }
+              @case ('styles') {
+                <app-styles-animation />
+              }
+              @case ('router') {
+                <app-router-animation />
+              }
+              @case ('router-guards') {
+                <app-router-guards-animation />
+              }
+              @case ('router-lazy') {
+                <app-router-lazy-animation />
+              }
+              @case ('router-params') {
+                <app-router-params-animation />
+              }
+              @case ('forms') {
+                <app-forms-animation />
+              }
+              @case ('forms-validation') {
+                <app-forms-validation-animation />
+              }
+              @case ('forms-controls') {
+                <app-forms-controls-animation />
+              }
+              @case ('forms-arrays') {
+                <app-forms-arrays-animation />
+              }
+              @case ('services-di') {
+                <app-services-di-animation />
+              }
+              @case ('services-http') {
+                <app-services-http-animation />
+              }
+              @case ('services-state') {
+                <app-services-state-animation />
+              }
+              @case ('services-singleton') {
+                <app-services-singleton-animation />
+              }
+              @case ('directives-structural') {
+                <app-directives-structural-animation />
+              }
+              @case ('directives-attribute') {
+                <app-directives-attribute-animation />
+              }
+              @case ('directives-custom') {
+                <app-directives-custom-animation />
+              }
+              @case ('directives-host') {
+                <app-directives-host-animation />
+              }
+              @case ('pipes-builtin') {
+                <app-pipes-builtin-animation />
+              }
+              @case ('pipes-custom') {
+                <app-pipes-custom-animation />
+              }
+              @case ('pipes-async') {
+                <app-pipes-async-animation />
+              }
+              @case ('pipes-pure') {
+                <app-pipes-pure-animation />
+              }
+            }
+            }
+          </article>
+        }
+      }
+    </div>
+  } @else if (isLoading()) {
+    <div class="loading">Loading topic data...</div>
+  } @else if (loadError()) {
+    <div class="error-message">
+      <h3>Error</h3>
+      <p>{{ loadError() }}</p>
+    </div>
+  }
+</div>

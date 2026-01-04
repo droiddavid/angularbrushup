@@ -1,0 +1,126 @@
+<div class="diagram-container">
+  <h3>{{ title() }}</h3>
+  
+  <svg class="dynamic-diagram" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker
+        id="arrowhead"
+        markerWidth="10"
+        markerHeight="10"
+        refX="8"
+        refY="3"
+        orient="auto">
+        <polygon points="0 0, 10 3, 0 6" [attr.fill]="secondaryColor()" />
+      </marker>
+      
+      <filter id="shadow">
+        <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.3"/>
+      </filter>
+    </defs>
+
+    @if (elements().length > 0) {
+      <!-- Draw connections first (behind elements) -->
+      @for (connection of connections(); track $index) {
+        @let path = getConnectionPath(connection, elementPositions());
+        
+        @if (path) {
+          <g class="connection-group">
+            <path
+              [attr.d]="path"
+              [attr.stroke]="secondaryColor()"
+              stroke-width="2"
+              fill="none"
+              marker-end="url(#arrowhead)"
+              class="connection-line"
+            />
+          </g>
+        }
+      }
+
+      <!-- Draw elements -->
+      @for (element of elements(); track $index) {
+        @let pos = getElementPosition($index, elements().length);
+        @let label = getShortLabel(element);
+        @let description = getElementDescription(element);
+        
+        <g class="element-group" [attr.transform]="'translate(' + pos.x + ',' + pos.y + ')'">
+          <!-- Element shape based on diagram type -->
+          @switch (diagramType()) {
+            @case ('flowchart') {
+              <rect
+                x="-80"
+                y="-30"
+                width="160"
+                height="60"
+                [attr.fill]="primaryColor()"
+                rx="5"
+                filter="url(#shadow)"
+                class="element-shape"
+              />
+            }
+            @case ('process') {
+              <circle
+                r="60"
+                [attr.fill]="primaryColor()"
+                filter="url(#shadow)"
+                class="element-shape"
+              />
+            }
+            @case ('hierarchy') {
+              <polygon
+                points="-70,-35 70,-35 85,0 70,35 -70,35 -85,0"
+                [attr.fill]="primaryColor()"
+                filter="url(#shadow)"
+                class="element-shape"
+              />
+            }
+            @default {
+              <rect
+                x="-75"
+                y="-35"
+                width="150"
+                height="70"
+                [attr.fill]="primaryColor()"
+                rx="8"
+                filter="url(#shadow)"
+                class="element-shape"
+              />
+            }
+          }
+          
+          <!-- Element label -->
+          <text
+            text-anchor="middle"
+            y="5"
+            fill="white"
+            font-size="14"
+            font-weight="bold"
+            class="element-label">
+            {{ label }}
+          </text>
+          
+          <!-- Element description (tooltip on hover) -->
+          @if (description) {
+            <title>{{ description }}</title>
+          }
+        </g>
+      }
+    } @else {
+      <text x="400" y="250" text-anchor="middle" fill="#666" font-size="16">
+        No diagram data available
+      </text>
+    }
+  </svg>
+
+  <!-- Legend -->
+  @if (connections().length > 0) {
+    <div class="diagram-legend">
+      <h4>Relationships:</h4>
+      <ul>
+        @for (connection of connections(); track $index) {
+          <li>{{ connection }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

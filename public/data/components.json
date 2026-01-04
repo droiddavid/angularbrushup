@@ -1,0 +1,411 @@
+{
+  "id": "components",
+  "title": "Components",
+  "subTopics": {
+    "component-lifecycle": {
+      "id": "component-lifecycle",
+      "label": "Lifecycle Hooks",
+      "tabs": {
+        "info": {
+          "title": "Component Lifecycle Hooks",
+          "description": "Lifecycle hooks are special methods that Angular calls at specific points in a component's lifetime, from creation to destruction. They allow you to tap into key moments and run custom code.",
+          "subtitle": "Available Lifecycle Hooks:",
+          "features": [
+            {
+              "name": "ngOnChanges",
+              "description": "Lifecycle hook that responds whenever Angular detects changes to data-bound input properties",
+              "explanation": "<p>The <strong>ngOnChanges</strong> lifecycle hook is called whenever Angular detects changes to data-bound input properties of a component. This hook receives a <code>SimpleChanges</code> object containing the previous and current values of the changed properties, allowing you to react appropriately to input modifications.</p><p>This hook is invoked <strong>before</strong> <code>ngOnInit</code> during component initialization if there are bound inputs, and subsequently whenever any data-bound input property changes. It's particularly powerful for performing validation, triggering side effects, or recalculating derived values when parent components update the inputs.</p><p>The <code>SimpleChanges</code> object is a dictionary where each key is the name of a changed property, and the value is a <code>SimpleChange</code> object containing <code>previousValue</code>, <code>currentValue</code>, and <code>firstChange</code> (a boolean indicating if this is the first change). This granular information enables precise control over how your component responds to different input scenarios.</p><p><strong>Performance Consideration:</strong> Be cautious with expensive operations in <code>ngOnChanges</code> as it can be called frequently, especially in parent components that update multiple inputs. Always check which specific property changed before performing heavy computations, and use the <code>firstChange</code> flag to distinguish initialization from subsequent updates.</p>",
+              "example": "import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';\n\n@Component({\n  selector: 'app-user-profile',\n  template: `\n    <div class=\"profile\">\n      <h3>{{ fullName }}</h3>\n      <p>Age: {{ age }}</p>\n      <p>Status: {{ status }}</p>\n    </div>\n  `\n})\nexport class UserProfileComponent implements OnChanges {\n  @Input() firstName: string = '';\n  @Input() lastName: string = '';\n  @Input() age: number = 0;\n  \n  fullName: string = '';\n  status: string = '';\n\n  ngOnChanges(changes: SimpleChanges): void {\n    // Check if firstName or lastName changed\n    if (changes['firstName'] || changes['lastName']) {\n      this.fullName = `${this.firstName} ${this.lastName}`.trim();\n      console.log('Name updated:', this.fullName);\n    }\n\n    // React to age changes with validation\n    if (changes['age'] && !changes['age'].firstChange) {\n      const prevAge = changes['age'].previousValue;\n      const currAge = changes['age'].currentValue;\n      \n      if (currAge < 0) {\n        console.warn('Invalid age received');\n        this.age = prevAge; // Revert to previous value\n      } else if (currAge >= 18 && prevAge < 18) {\n        this.status = 'Adult';\n      } else if (currAge < 18 && prevAge >= 18) {\n        this.status = 'Minor';\n      }\n    }\n  }\n}",
+              "useCases": [
+                "Validating combinations of multiple input properties before applying changes",
+                "Fetching related data from an API when a key input property (like an ID) changes",
+                "Recalculating derived values or formatted strings from input properties",
+                "Implementing undo/redo functionality by tracking previous values",
+                "Triggering animations or visual transitions based on input changes"
+              ],
+              "bestPractices": [
+                "Always check if a specific property exists in the SimpleChanges object before accessing it to avoid unnecessary processing",
+                "Use the firstChange flag to distinguish between initialization and subsequent updates - often you want different behavior",
+                "Avoid expensive operations in ngOnChanges; consider debouncing or throttling for frequent updates",
+                "Keep change detection logic pure - avoid modifying other inputs or causing side effects that trigger additional changes",
+                "For complex validation across multiple inputs, collect all changes first, then validate the complete state once"
+              ]
+            },
+            {
+              "name": "ngOnInit",
+              "description": "Initialization hook called once after the component's first ngOnChanges and data-bound properties are set",
+              "explanation": "<p>The <strong>ngOnInit</strong> lifecycle hook is called exactly once during a component's lifecycle, immediately after Angular has initialized all data-bound properties and after the first <code>ngOnChanges</code> (if there are input properties). This makes it the ideal location for initialization logic, API calls, and setting up subscriptions.</p><p>Unlike the constructor, which is called when the class is instantiated (before Angular has set up bindings), <code>ngOnInit</code> is called after Angular has performed the initial property binding. This means you can safely access <code>@Input()</code> properties and be confident they contain their initial values from parent components. The constructor should be used only for dependency injection and basic initialization, while <code>ngOnInit</code> is for Angular-specific setup.</p><p><strong>Common Use Pattern:</strong> This hook is the primary location for fetching data from backend services, initializing form controls, setting up RxJS streams, and preparing component state. Since it runs only once, it's perfect for operations that should happen at component creation but need access to bound inputs or Angular features.</p><p><strong>Best Practice:</strong> Keep heavy initialization logic asynchronous and handle loading/error states appropriately. Use <code>ngOnInit</code> to kick off data fetching, but let Angular's async pipe or signals handle the actual data flow to maintain clean separation of concerns.</p>",
+              "example": "import { Component, Input, OnInit, inject } from '@angular/core';\nimport { UserService } from './user.service';\nimport { Observable } from 'rxjs';\n\n@Component({\n  selector: 'app-user-dashboard',\n  template: `\n    <div *ngIf=\"loading\">Loading user data...</div>\n    <div *ngIf=\"error\">{{ error }}</div>\n    <div *ngIf=\"userData\">\n      <h2>Welcome, {{ userData.name }}</h2>\n      <p>{{ userData.email }}</p>\n    </div>\n  `\n})\nexport class UserDashboardComponent implements OnInit {\n  @Input() userId!: string;\n  \n  private userService = inject(UserService);\n  \n  userData: any = null;\n  loading = false;\n  error: string | null = null;\n\n  // Constructor: only for dependency injection\n  constructor() {\n    console.log('Constructor called');\n    // DON'T fetch data here - @Input() is not set yet!\n  }\n\n  // ngOnInit: initialization logic\n  ngOnInit(): void {\n    console.log('ngOnInit called - userId is:', this.userId);\n    \n    // NOW we can safely use @Input() properties\n    if (!this.userId) {\n      this.error = 'No user ID provided';\n      return;\n    }\n\n    // Fetch data from API\n    this.loading = true;\n    this.userService.getUserById(this.userId).subscribe({\n      next: (data) => {\n        this.userData = data;\n        this.loading = false;\n        console.log('User data loaded:', data);\n      },\n      error: (err) => {\n        this.error = 'Failed to load user data';\n        this.loading = false;\n        console.error('Error loading user:', err);\n      }\n    });\n\n    // Set up other initialization\n    this.initializeCharts();\n    this.startPolling();\n  }\n\n  private initializeCharts(): void {\n    // Chart initialization logic\n  }\n\n  private startPolling(): void {\n    // Start periodic updates\n  }\n}",
+              "useCases": [
+                "Fetching initial data from REST APIs or backend services using input properties as parameters",
+                "Setting up RxJS subscriptions for real-time data streams (remember to unsubscribe in ngOnDestroy)",
+                "Initializing third-party libraries that require DOM elements to be ready",
+                "Setting up form controls and validators after inputs are available",
+                "Configuring component state based on route parameters or input properties"
+              ],
+              "bestPractices": [
+                "Use constructor only for dependency injection; put all Angular-related initialization in ngOnInit",
+                "Always handle loading and error states when making asynchronous calls in ngOnInit",
+                "Avoid complex synchronous computations that block the UI - consider using Web Workers for heavy processing",
+                "Store subscription references if you need to unsubscribe in ngOnDestroy (or use async pipe to avoid manual management)",
+                "Validate input properties early in ngOnInit and handle missing or invalid values gracefully"
+              ]
+            },
+            {
+              "name": "ngDoCheck",
+              "description": "Custom change detection hook called during every change detection cycle, allowing manual change tracking",
+              "explanation": "<p>The <strong>ngDoCheck</strong> lifecycle hook is invoked during every change detection run, immediately after <code>ngOnChanges</code> and <code>ngOnInit</code>. Unlike <code>ngOnChanges</code> which only detects changes to input properties, <code>ngDoCheck</code> allows you to implement custom change detection logic for any aspect of your component's state, including nested object properties, arrays, and other complex data structures that Angular's default change detection might miss.</p><p><strong>Critical Warning:</strong> This hook is called very frequently - potentially hundreds of times per second in a complex application. Any logic inside <code>ngDoCheck</code> must be extremely lightweight and performant, as expensive operations here will severely degrade application performance. This is typically considered an advanced, rarely-needed hook.</p><p>The primary use case for <code>ngDoCheck</code> is detecting changes in mutable objects or arrays that Angular's default change detection cannot track. For example, if you have an <code>@Input()</code> array and the parent component modifies the array contents without creating a new array reference, <code>ngOnChanges</code> won't fire, but <code>ngDoCheck</code> will allow you to detect this by manually comparing array contents.</p><p><strong>Modern Alternative:</strong> In most cases, using immutable data patterns, signals, or RxJS observables is preferable to implementing custom <code>ngDoCheck</code> logic. Only use this hook when you have a specific requirement that cannot be solved through Angular's standard change detection mechanisms.</p>",
+              "example": "import { Component, Input, OnInit, DoCheck, KeyValueDiffer, KeyValueDiffers } from '@angular/core';\n\n@Component({\n  selector: 'app-user-list',\n  template: `\n    <div *ngFor=\"let user of users\">\n      {{ user.name }} - {{ user.status }}\n    </div>\n    <p>Changes detected: {{ changeCount }}</p>\n  `\n})\nexport class UserListComponent implements OnInit, DoCheck {\n  @Input() users: any[] = [];\n  \n  changeCount = 0;\n  private differ: KeyValueDiffer<string, any> | null = null;\n  private previousLength = 0;\n\n  constructor(private differs: KeyValueDiffers) {}\n\n  ngOnInit(): void {\n    // Create a differ to track changes in the users array\n    // This allows us to detect changes even when the array reference doesn't change\n    this.differ = this.differs.find(this.users).create();\n    this.previousLength = this.users.length;\n  }\n\n  ngDoCheck(): void {\n    // WARNING: This runs on EVERY change detection cycle!\n    // Keep this logic as lightweight as possible\n    \n    // Check if array length changed (quick check)\n    if (this.users.length !== this.previousLength) {\n      console.log('Array length changed:', this.previousLength, '->', this.users.length);\n      this.changeCount++;\n      this.previousLength = this.users.length;\n      this.onUsersChanged();\n      return;\n    }\n\n    // Use KeyValueDiffer to detect changes within objects\n    if (this.differ) {\n      const changes = this.differ.diff(this.users as any);\n      if (changes) {\n        console.log('Array contents changed');\n        this.changeCount++;\n        \n        changes.forEachChangedItem((record) => {\n          console.log('Changed:', record.key, record.previousValue, '->', record.currentValue);\n        });\n        \n        changes.forEachAddedItem((record) => {\n          console.log('Added:', record.key, record.currentValue);\n        });\n        \n        changes.forEachRemovedItem((record) => {\n          console.log('Removed:', record.key, record.previousValue);\n        });\n        \n        this.onUsersChanged();\n      }\n    }\n  }\n\n  private onUsersChanged(): void {\n    // React to changes\n    console.log('Users array has changed, updating UI');\n  }\n}",
+              "useCases": [
+                "Detecting changes in mutable arrays or objects passed as inputs when the reference doesn't change",
+                "Implementing custom change detection for third-party libraries that use mutable data structures",
+                "Tracking cumulative changes across multiple properties for analytics or debugging",
+                "Monitoring performance by measuring change detection frequency in development mode",
+                "Implementing custom dirty-checking for form-like components with complex validation rules"
+              ],
+              "bestPractices": [
+                "Avoid using ngDoCheck unless absolutely necessary - it runs extremely frequently and impacts performance",
+                "Use Angular's KeyValueDiffers or IterableDiffers to efficiently track object/array changes rather than manual comparison",
+                "Never trigger change detection or modify component state that causes another change detection cycle (infinite loop risk)",
+                "Keep all logic inside ngDoCheck extremely lightweight - avoid API calls, complex calculations, or DOM manipulation",
+                "Consider refactoring to use immutable data patterns, signals, or observables instead of relying on ngDoCheck"
+              ]
+            },
+            {
+              "name": "ngAfterContentInit",
+              "description": "Hook called once after Angular projects external content into the component's view via <ng-content>",
+              "explanation": "<p>The <strong>ngAfterContentInit</strong> lifecycle hook is called once after Angular has fully initialized all content projected into the component through <code>&lt;ng-content&gt;</code> slots. This hook is part of the content children initialization sequence and is essential when your component needs to interact with or query projected content using <code>@ContentChild</code> or <code>@ContentChildren</code> decorators.</p><p>Content projection (also known as transclusion) allows parent components to pass DOM elements or other components into designated slots within a child component's template. <code>ngAfterContentInit</code> fires after this projected content has been fully initialized, making it safe to access properties and methods of projected components or DOM elements.</p><p>This hook is particularly important when building reusable component libraries, container components, or wrapper components that need to coordinate with or enhance their projected content. For example, a tab container component might use <code>@ContentChildren</code> to query all projected tab components and set up navigation logic.</p><p><strong>Timing:</strong> <code>ngAfterContentInit</code> is called after <code>ngOnInit</code> but before <code>ngAfterViewInit</code>. The order reflects Angular's component initialization sequence: data binding → content projection → view initialization. After this hook, <code>ngAfterContentChecked</code> will be called whenever Angular checks projected content for changes.</p>",
+              "example": "import { Component, ContentChild, ContentChildren, QueryList, AfterContentInit, ElementRef } from '@angular/core';\nimport { TabComponent } from './tab.component';\n\n// Tab Panel Component (uses content projection)\n@Component({\n  selector: 'app-tab-panel',\n  template: `\n    <div class=\"tab-headers\">\n      <button *ngFor=\"let tab of tabs; let i = index\"\n              (click)=\"selectTab(i)\"\n              [class.active]=\"selectedIndex === i\">\n        {{ tab.title }}\n      </button>\n    </div>\n    <div class=\"tab-content\">\n      <ng-content></ng-content>\n    </div>\n  `\n})\nexport class TabPanelComponent implements AfterContentInit {\n  // Query all projected tab components\n  @ContentChildren(TabComponent) tabs!: QueryList<TabComponent>;\n  \n  // Query specific projected content by selector\n  @ContentChild('specialTab') specialTab?: ElementRef;\n  \n  selectedIndex = 0;\n\n  ngAfterContentInit(): void {\n    // At this point, all projected content is initialized\n    console.log('Number of projected tabs:', this.tabs.length);\n    \n    // Initialize: show first tab, hide others\n    this.tabs.forEach((tab, index) => {\n      tab.active = index === 0;\n    });\n\n    // Access special projected content if present\n    if (this.specialTab) {\n      console.log('Special tab found:', this.specialTab.nativeElement);\n    }\n\n    // Subscribe to changes in projected content\n    this.tabs.changes.subscribe(() => {\n      console.log('Projected tabs changed!');\n      // Reapply active state logic\n      this.selectTab(this.selectedIndex);\n    });\n\n    // Log projected tab titles\n    this.tabs.forEach((tab, i) => {\n      console.log(`Tab ${i}: ${tab.title}`);\n    });\n  }\n\n  selectTab(index: number): void {\n    this.selectedIndex = index;\n    this.tabs.forEach((tab, i) => {\n      tab.active = i === index;\n    });\n  }\n}\n\n// Usage:\n// <app-tab-panel>\n//   <app-tab title=\"Users\">User content here</app-tab>\n//   <app-tab title=\"Settings\" #specialTab>Settings content</app-tab>\n// </app-tab-panel>",
+              "useCases": [
+                "Querying and initializing projected child components using @ContentChildren for tab panels, accordions, or carousels",
+                "Setting up communication between a container component and its projected content",
+                "Accessing and enhancing projected DOM elements or directives for wrapper/decorator components",
+                "Validating that required content has been projected (e.g., checking that specific components are present)",
+                "Coordinating state or behavior across multiple projected components in collection-based components"
+              ],
+              "bestPractices": [
+                "Always use @ContentChild/@ContentChildren queries inside ngAfterContentInit, not in constructor or ngOnInit where content isn't ready",
+                "Subscribe to QueryList.changes to react when projected content is dynamically added or removed",
+                "Avoid modifying projected component properties that would trigger another change detection cycle immediately",
+                "Remember that ngAfterContentInit runs only once - use ngAfterContentChecked if you need to react to ongoing changes",
+                "Use read parameter in @ContentChild/@ContentChildren to specify whether to read the component instance, ElementRef, ViewContainerRef, etc."
+              ]
+            },
+            {
+              "name": "ngAfterContentChecked",
+              "description": "Hook called after every check of projected content, allowing reaction to content changes during change detection",
+              "explanation": "<p>The <strong>ngAfterContentChecked</strong> lifecycle hook is called after Angular has checked the projected content (<code>&lt;ng-content&gt;</code>) for changes during each change detection cycle. This hook runs after <code>ngAfterContentInit</code> on the first check, and then after every subsequent change detection run that affects the projected content.</p><p><strong>Performance Warning:</strong> Like <code>ngDoCheck</code>, this hook is called very frequently - after every change detection cycle that checks the component. Any code here must be highly optimized and should primarily be used for detecting specific changes in projected content that you cannot track through other means. Expensive operations here will significantly impact application performance.</p><p>This hook is useful when you need to react to changes in the properties or state of projected child components. For example, if you have a container component that needs to recalculate its layout or update aggregated data whenever any of its projected children change, <code>ngAfterContentChecked</code> provides that opportunity.</p><p><strong>Common Pattern:</strong> Often used in conjunction with change detection flags to avoid unnecessary processing. Store a previous state reference and only perform expensive operations when actual changes are detected, not on every check cycle.</p>",
+              "example": "import { Component, ContentChildren, QueryList, AfterContentInit, AfterContentChecked } from '@angular/core';\nimport { CardComponent } from './card.component';\n\n@Component({\n  selector: 'app-card-container',\n  template: `\n    <div class=\"container\">\n      <h3>Total Cards: {{ totalCards }}</h3>\n      <h4>Active Cards: {{ activeCards }}</h4>\n      <div class=\"card-grid\">\n        <ng-content></ng-content>\n      </div>\n    </div>\n  `\n})\nexport class CardContainerComponent implements AfterContentInit, AfterContentChecked {\n  @ContentChildren(CardComponent) cards!: QueryList<CardComponent>;\n  \n  totalCards = 0;\n  activeCards = 0;\n  \n  // Cache to avoid unnecessary recalculations\n  private previousActiveCount = 0;\n  private previousTotalCount = 0;\n\n  ngAfterContentInit(): void {\n    // Initial calculation\n    this.updateCardCounts();\n    console.log('Content initialized with', this.totalCards, 'cards');\n  }\n\n  ngAfterContentChecked(): void {\n    // This runs after EVERY change detection!\n    // Only recalculate if something actually changed\n    \n    const currentTotal = this.cards.length;\n    const currentActive = this.cards.filter(card => card.isActive).length;\n    \n    // Check if counts actually changed before updating\n    if (currentTotal !== this.previousTotalCount || \n        currentActive !== this.previousActiveCount) {\n      \n      console.log('Card counts changed - recalculating');\n      this.updateCardCounts();\n      \n      // Update cache\n      this.previousTotalCount = currentTotal;\n      this.previousActiveCount = currentActive;\n      \n      // Notify parent or trigger side effects\n      this.onCardStateChanged();\n    }\n  }\n\n  private updateCardCounts(): void {\n    this.totalCards = this.cards.length;\n    this.activeCards = this.cards.filter(card => card.isActive).length;\n  }\n\n  private onCardStateChanged(): void {\n    // React to changes (emit event, call service, etc.)\n    console.log(`Cards updated: ${this.activeCards}/${this.totalCards} active`);\n  }\n}\n\n// Usage:\n// <app-card-container>\n//   <app-card [isActive]=\"true\">Card 1</app-card>\n//   <app-card [isActive]=\"false\">Card 2</app-card>\n//   <app-card [isActive]=\"true\">Card 3</app-card>\n// </app-card-container>",
+              "useCases": [
+                "Recalculating aggregate statistics or summaries based on projected child component states",
+                "Responding to property changes in projected components that affect container layout or behavior",
+                "Synchronizing state between a container and its projected children when bidirectional communication is needed",
+                "Updating visual indicators or badges based on the current state of projected content",
+                "Implementing validation logic that depends on the collective state of projected components"
+              ],
+              "bestPractices": [
+                "Always use caching/memoization to avoid unnecessary recalculations - compare current state with previous state before acting",
+                "Keep logic extremely lightweight since this hook runs on every change detection cycle",
+                "Never modify component state in a way that triggers another change detection cycle (risk of infinite loops)",
+                "Consider using RxJS observables with distinctUntilChanged() for more efficient change tracking instead of this hook",
+                "Use ChangeDetectorRef.detach() if you need to manually control when change detection runs for performance optimization"
+              ]
+            },
+            {
+              "name": "ngAfterViewInit",
+              "description": "Hook called once after Angular initializes the component's views and child views, perfect for ViewChild queries",
+              "explanation": "<p>The <strong>ngAfterViewInit</strong> lifecycle hook is called once after Angular has fully initialized the component's view and all child views. This is the earliest point in the lifecycle where you can safely access elements queried via <code>@ViewChild</code> or <code>@ViewChildren</code> decorators, as well as direct DOM elements through <code>ElementRef</code>.</p><p>This hook is essential when you need to interact with the rendered DOM, initialize third-party JavaScript libraries that require DOM elements to be present (like charts, maps, or jQuery plugins), or perform measurements on rendered elements. Prior to this hook, view queries return <code>undefined</code> because the view hasn't been created yet.</p><p><strong>Change Detection Caveat:</strong> You should not modify component data-bound properties in <code>ngAfterViewInit</code> that would cause the template to re-render, as this would trigger an 'Expression has changed after it was checked' error in development mode. If you need to update properties, wrap the changes in <code>setTimeout()</code> or use <code>ChangeDetectorRef.detectChanges()</code> to manually trigger change detection.</p><p><strong>Timing in Lifecycle:</strong> This hook runs after <code>ngAfterContentInit</code> and <code>ngAfterContentChecked</code>, following Angular's initialization order: content projection first, then view initialization. After this hook, <code>ngAfterViewChecked</code> will be called whenever Angular checks the view for changes.</p>",
+              "example": "import { Component, ViewChild, ViewChildren, QueryList, ElementRef, AfterViewInit } from '@angular/core';\nimport { ChartComponent } from './chart.component';\n\n@Component({\n  selector: 'app-dashboard',\n  template: `\n    <div #container class=\"dashboard-container\">\n      <input #searchInput type=\"text\" placeholder=\"Search...\">\n      <app-chart *ngFor=\"let data of chartData\" [data]=\"data\"></app-chart>\n      <canvas #canvas width=\"800\" height=\"600\"></canvas>\n    </div>\n  `\n})\nexport class DashboardComponent implements AfterViewInit {\n  // Query single element by template reference variable\n  @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;\n  @ViewChild('container') container!: ElementRef<HTMLDivElement>;\n  @ViewChild('canvas') canvas!: ElementRef<HTMLCanvasElement>;\n  \n  // Query single child component\n  @ViewChild(ChartComponent) firstChart?: ChartComponent;\n  \n  // Query multiple child components\n  @ViewChildren(ChartComponent) charts!: QueryList<ChartComponent>;\n  \n  chartData = [\n    { label: 'Sales', value: 1000 },\n    { label: 'Revenue', value: 5000 },\n    { label: 'Users', value: 350 }\n  ];\n\n  ngAfterViewInit(): void {\n    // Now it's safe to access view children and DOM elements\n    console.log('View initialized with', this.charts.length, 'charts');\n    \n    // Access and manipulate DOM elements\n    if (this.searchInput) {\n      // Focus the search input\n      this.searchInput.nativeElement.focus();\n      \n      // Set up event listeners\n      this.searchInput.nativeElement.addEventListener('input', (e) => {\n        console.log('Search:', (e.target as HTMLInputElement).value);\n      });\n    }\n\n    // Measure container dimensions\n    if (this.container) {\n      const width = this.container.nativeElement.offsetWidth;\n      const height = this.container.nativeElement.offsetHeight;\n      console.log('Container size:', width, 'x', height);\n    }\n\n    // Initialize third-party library (e.g., Chart.js)\n    if (this.canvas) {\n      this.initializeCanvas();\n    }\n\n    // Interact with child components\n    if (this.firstChart) {\n      this.firstChart.refresh();\n    }\n\n    // Set up listeners for dynamic view changes\n    this.charts.changes.subscribe((queryList: QueryList<ChartComponent>) => {\n      console.log('Charts changed, new count:', queryList.length);\n    });\n\n    // NOTE: If you need to modify data-bound properties here,\n    // wrap in setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError\n    setTimeout(() => {\n      // Safe to modify properties here\n      this.updateChartColors();\n    });\n  }\n\n  private initializeCanvas(): void {\n    const ctx = this.canvas.nativeElement.getContext('2d');\n    if (ctx) {\n      // Initialize Chart.js or other canvas library\n      ctx.fillStyle = '#4CAF50';\n      ctx.fillRect(0, 0, 800, 600);\n    }\n  }\n\n  private updateChartColors(): void {\n    this.charts.forEach(chart => {\n      chart.setColor('#2196F3');\n    });\n  }\n}",
+              "useCases": [
+                "Initializing third-party JavaScript libraries that require DOM elements (charts, maps, date pickers, rich text editors)",
+                "Setting focus on specific input elements or triggering animations that require rendered elements",
+                "Measuring rendered element dimensions for responsive layout calculations or canvas sizing",
+                "Setting up IntersectionObserver or ResizeObserver for lazy loading or responsive behavior",
+                "Accessing and configuring child component instances for parent-child coordination or batch operations"
+              ],
+              "bestPractices": [
+                "Always use @ViewChild/@ViewChildren queries in ngAfterViewInit, not earlier in the lifecycle where they'll be undefined",
+                "Avoid modifying data-bound template properties directly - wrap in setTimeout() or use ChangeDetectorRef if necessary",
+                "Remember to clean up event listeners, observers, and library instances in ngOnDestroy to prevent memory leaks",
+                "Use renderer2 instead of direct DOM manipulation when possible for better cross-platform compatibility (SSR, Web Workers)",
+                "Consider using { read: ElementRef } option in ViewChild decorator to specify exactly what type of reference you need"
+              ]
+            },
+            {
+              "name": "ngAfterViewChecked",
+              "description": "Hook called after every check of component's view and child views during change detection cycles",
+              "explanation": "<p>The <strong>ngAfterViewChecked</strong> lifecycle hook is called after Angular has checked the component's view and all child views for changes during each change detection cycle. This hook runs immediately after <code>ngAfterViewInit</code> on the first check, and then after every subsequent change detection run that affects the component's view.</p><p><strong>Critical Performance Warning:</strong> This is one of the most frequently called lifecycle hooks, potentially firing dozens or hundreds of times per second in a complex application. Any code in this hook must be extremely lightweight and optimized. Heavy operations here will cause severe performance degradation and UI lag. This hook should be used very sparingly and only when no other alternative exists.</p><p>The primary use case is responding to changes in the view that you cannot track through other mechanisms, such as detecting when child components have updated their rendered output or when specific view queries have changed state. However, in modern Angular, signals, observables, and other reactive patterns are almost always better choices than using this hook.</p><p><strong>Common Pitfall:</strong> Modifying component state in <code>ngAfterViewChecked</code> that affects the template will cause an infinite change detection loop or the 'Expression has changed after it was checked' error. Always use extreme caution when modifying any properties from this hook.</p>",
+              "example": "import { Component, ViewChild, ElementRef, AfterViewInit, AfterViewChecked, ChangeDetectorRef } from '@angular/core';\n\n@Component({\n  selector: 'app-scroll-monitor',\n  template: `\n    <div #scrollContainer class=\"scroll-container\" (scroll)=\"onScroll()\">\n      <div class=\"content\">\n        <p *ngFor=\"let item of items\">{{ item }}</p>\n      </div>\n    </div>\n    <div class=\"status\">\n      Scroll position: {{ scrollPosition }}px\n      <span *ngIf=\"isAtBottom\" class=\"badge\">At Bottom</span>\n    </div>\n  `,\n  styles: [`\n    .scroll-container { height: 400px; overflow-y: auto; }\n    .content { padding: 20px; }\n    .badge { background: #4CAF50; color: white; padding: 4px 8px; }\n  `]\n})\nexport class ScrollMonitorComponent implements AfterViewInit, AfterViewChecked {\n  @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;\n  \n  items = Array.from({ length: 100 }, (_, i) => `Item ${i + 1}`);\n  scrollPosition = 0;\n  isAtBottom = false;\n  \n  // Cache to avoid unnecessary updates\n  private previousScrollHeight = 0;\n  private previousClientHeight = 0;\n\n  constructor(private cdr: ChangeDetectorRef) {}\n\n  ngAfterViewInit(): void {\n    console.log('View initialized');\n    this.updateScrollMetrics();\n  }\n\n  ngAfterViewChecked(): void {\n    // WARNING: This runs after EVERY change detection cycle!\n    // Only perform work if view dimensions actually changed\n    \n    if (!this.scrollContainer) return;\n    \n    const element = this.scrollContainer.nativeElement;\n    const scrollHeight = element.scrollHeight;\n    const clientHeight = element.clientHeight;\n    \n    // Check if dimensions changed (e.g., items were added/removed)\n    if (scrollHeight !== this.previousScrollHeight || \n        clientHeight !== this.previousClientHeight) {\n      \n      console.log('View dimensions changed');\n      this.updateScrollMetrics();\n      \n      // Update cache\n      this.previousScrollHeight = scrollHeight;\n      this.previousClientHeight = clientHeight;\n      \n      // Manually trigger change detection since we're updating in AfterViewChecked\n      // NOTE: Use with extreme caution to avoid infinite loops!\n      this.cdr.detectChanges();\n    }\n  }\n\n  onScroll(): void {\n    if (!this.scrollContainer) return;\n    \n    const element = this.scrollContainer.nativeElement;\n    this.scrollPosition = element.scrollTop;\n    \n    // Check if scrolled to bottom (with 10px threshold)\n    const scrollBottom = element.scrollHeight - element.scrollTop - element.clientHeight;\n    this.isAtBottom = scrollBottom < 10;\n  }\n\n  private updateScrollMetrics(): void {\n    if (!this.scrollContainer) return;\n    \n    const element = this.scrollContainer.nativeElement;\n    console.log('Scroll metrics updated:', {\n      scrollHeight: element.scrollHeight,\n      clientHeight: element.clientHeight,\n      scrollTop: element.scrollTop\n    });\n  }\n\n  // Better alternative: Use ResizeObserver instead of ngAfterViewChecked\n  // This is more performant and explicit:\n  /*\n  ngAfterViewInit(): void {\n    const resizeObserver = new ResizeObserver((entries) => {\n      console.log('Container resized');\n      this.updateScrollMetrics();\n    });\n    resizeObserver.observe(this.scrollContainer.nativeElement);\n  }\n  */\n}",
+              "useCases": [
+                "Detecting when view dimensions have changed due to dynamic content additions or removals",
+                "Monitoring changes in child component states that affect parent layout or styling",
+                "Implementing custom scroll behavior or viewport monitoring (though IntersectionObserver is often better)",
+                "Debugging change detection cycles by logging when the view is checked (development only)",
+                "Coordinating complex multi-component synchronization where timing is critical (rare edge cases)"
+              ],
+              "bestPractices": [
+                "Avoid using ngAfterViewChecked unless absolutely necessary - consider signals, observables, or ResizeObserver/IntersectionObserver instead",
+                "Always use caching to compare current state with previous state before performing any work",
+                "Never modify template-bound properties without using ChangeDetectorRef or setTimeout to avoid infinite loops",
+                "Keep all logic extremely lightweight - this hook runs continuously and impacts application performance significantly",
+                "Use OnPush change detection strategy to reduce the frequency of this hook being called in your components"
+              ]
+            },
+            {
+              "name": "ngOnDestroy",
+              "description": "Cleanup hook called once just before Angular destroys the component, essential for preventing memory leaks",
+              "explanation": "<p>The <strong>ngOnDestroy</strong> lifecycle hook is called immediately before Angular destroys a component. This is the critical cleanup phase where you must release resources, unsubscribe from observables, detach event listeners, clear timers/intervals, and perform any other necessary teardown to prevent memory leaks and ensure proper application performance.</p><p>Failing to properly implement <code>ngOnDestroy</code> is one of the most common sources of memory leaks in Angular applications. Every subscription created, every event listener attached, every timer started, and every external library initialized must be properly cleaned up in this hook. Modern Angular provides the <code>takeUntilDestroyed</code> operator and async pipe to help automate cleanup, but manual management is still often necessary.</p><p><strong>Critical for SPA Lifecycle:</strong> In single-page applications, components are frequently created and destroyed as users navigate between routes. Without proper cleanup, each destroyed component may leave behind subscriptions and listeners that continue consuming memory and processing power, eventually degrading application performance or causing crashes.</p><p><strong>Execution Guarantee:</strong> Angular guarantees <code>ngOnDestroy</code> will be called before the component is removed from the DOM, making it the reliable place for cleanup logic. However, if the entire application is closed (browser tab/window closed), this hook may not run, so don't rely on it for critical data persistence.</p>",
+              "example": "import { Component, OnInit, OnDestroy, inject } from '@angular/core';\nimport { interval, Subject, Subscription } from 'rxjs';\nimport { takeUntil } from 'rxjs/operators';\nimport { UserService } from './user.service';\n\n@Component({\n  selector: 'app-dashboard',\n  template: `\n    <div>\n      <h2>Live Data: {{ liveData }}</h2>\n      <p>Timer: {{ timerCount }}</p>\n      <p>Mouse: {{ mouseX }}, {{ mouseY }}</p>\n    </div>\n  `\n})\nexport class DashboardComponent implements OnInit, OnDestroy {\n  private userService = inject(UserService);\n  \n  // Method 1: Store subscriptions for manual cleanup\n  private dataSubscription?: Subscription;\n  private timerSubscription?: Subscription;\n  \n  // Method 2: Use Subject for automatic cleanup with takeUntil\n  private destroy$ = new Subject<void>();\n  \n  // Timers/Intervals to clean up\n  private intervalId?: number;\n  private timeoutId?: number;\n  \n  liveData: any;\n  timerCount = 0;\n  mouseX = 0;\n  mouseY = 0;\n\n  ngOnInit(): void {\n    // Method 1: Manual subscription cleanup\n    this.dataSubscription = this.userService.getLiveData().subscribe(data => {\n      this.liveData = data;\n    });\n\n    // Method 2: Automatic cleanup with takeUntil (RECOMMENDED)\n    this.userService.getNotifications()\n      .pipe(takeUntil(this.destroy$))\n      .subscribe(notification => {\n        console.log('Notification:', notification);\n      });\n\n    // Another subscription with takeUntil\n    interval(1000)\n      .pipe(takeUntil(this.destroy$))\n      .subscribe(count => {\n        this.timerCount = count;\n      });\n\n    // Set up intervals (must clean up manually)\n    this.intervalId = window.setInterval(() => {\n      console.log('Periodic task');\n    }, 5000);\n\n    // Set up timeout\n    this.timeoutId = window.setTimeout(() => {\n      console.log('Delayed task');\n    }, 10000);\n\n    // Add DOM event listeners (must clean up)\n    document.addEventListener('mousemove', this.handleMouseMove);\n    window.addEventListener('resize', this.handleResize);\n\n    // Initialize third-party library\n    this.initializeLibrary();\n  }\n\n  ngOnDestroy(): void {\n    console.log('Component being destroyed - cleaning up');\n\n    // Method 1: Unsubscribe manually stored subscriptions\n    if (this.dataSubscription) {\n      this.dataSubscription.unsubscribe();\n    }\n    if (this.timerSubscription) {\n      this.timerSubscription.unsubscribe();\n    }\n\n    // Method 2: Trigger takeUntil cleanup (RECOMMENDED)\n    this.destroy$.next();\n    this.destroy$.complete();\n\n    // Clear intervals and timeouts\n    if (this.intervalId) {\n      clearInterval(this.intervalId);\n    }\n    if (this.timeoutId) {\n      clearTimeout(this.timeoutId);\n    }\n\n    // Remove event listeners\n    document.removeEventListener('mousemove', this.handleMouseMove);\n    window.removeEventListener('resize', this.handleResize);\n\n    // Clean up third-party libraries\n    this.destroyLibrary();\n\n    console.log('Cleanup complete');\n  }\n\n  private handleMouseMove = (e: MouseEvent) => {\n    this.mouseX = e.clientX;\n    this.mouseY = e.clientY;\n  };\n\n  private handleResize = () => {\n    console.log('Window resized');\n  };\n\n  private initializeLibrary(): void {\n    // Initialize Chart.js, Google Maps, etc.\n  }\n\n  private destroyLibrary(): void {\n    // Clean up library resources\n  }\n}\n\n// Modern Angular 16+ alternative with takeUntilDestroyed:\n// import { takeUntilDestroyed } from '@angular/core/rxjs-interop';\n// \n// constructor() {\n//   // Automatically unsubscribes when component destroys\n//   this.userService.getData()\n//     .pipe(takeUntilDestroyed())\n//     .subscribe(data => this.data = data);\n// }",
+              "useCases": [
+                "Unsubscribing from RxJS observables to prevent memory leaks and continued processing after component removal",
+                "Clearing intervals and timeouts that would otherwise continue running indefinitely",
+                "Removing DOM event listeners attached to document, window, or other long-lived objects",
+                "Disposing of third-party library instances (maps, charts, editors) and releasing their resources",
+                "Closing WebSocket connections, canceling pending HTTP requests, or cleaning up other network resources"
+              ],
+              "bestPractices": [
+                "Use takeUntil pattern with a Subject or modern takeUntilDestroyed() for automatic observable cleanup - cleaner than manual subscriptions",
+                "Prefer async pipe in templates over manual subscriptions - it automatically handles unsubscription",
+                "Always store interval/timeout IDs and clear them in ngOnDestroy to prevent continued execution",
+                "Remove ALL event listeners added to document, window, or parent elements to avoid memory leaks",
+                "Document which resources need cleanup with comments, especially in complex components with many subscriptions"
+              ]
+            }
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "export class MyComponent implements OnInit, OnDestroy {\n  ngOnInit() {\n    console.log('Component initialized!');\n  }\n\n  ngOnDestroy() {\n    console.log('Component destroyed!');\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Lifecycle Sequence",
+          "type": "component-lifecycle"
+        },
+        "animation": {
+          "title": "Lifecycle Hooks Animation",
+          "description": "Watch Angular's component lifecycle hooks execute in order! This animation demonstrates the complete lifecycle sequence.",
+          "animationType": "lifecycle"
+        }
+      }
+    },
+    "component-signals": {
+      "id": "component-signals",
+      "label": "Signals",
+      "subItems": {
+        "writable-signals": {
+          "id": "writable-signals",
+          "label": "Writable Signals",
+          "tabs": {
+            "info": {
+              "title": "Writable Signals",
+              "description": "Writable signals are the basic signal type that can be read and written. Created with the signal() function, they hold a value that can be updated.",
+              "subtitle": "Key Concepts:",
+              "features": [
+                "Created with signal(initialValue)",
+                "Read with signal() - no arguments",
+                "Update with signal.set(newValue)",
+                "Modify with signal.update(fn)",
+                "Mutate objects with signal.mutate(fn)"
+              ],
+              "code": {
+                "title": "Example:",
+                "snippet": "const count = signal(0);\nconst name = signal('John');\n\n// Read\nconsole.log(count()); // 0\n\n// Update\ncount.set(10);\ncount.update(n => n + 1);\n\n// Mutate object\nconst user = signal({ name: 'John', age: 30 });\nuser.mutate(u => u.age = 31);"
+              }
+            },
+            "visual": {
+              "title": "Writable Signal Flow",
+              "type": "component-signals"
+            },
+            "animation": {
+              "title": "Writable Signal Updates",
+              "description": "See how writable signals update and notify subscribers!",
+              "animationType": "signals"
+            }
+          }
+        },
+        "computed-signals": {
+          "id": "computed-signals",
+          "label": "Computed Signals",
+          "tabs": {
+            "info": {
+              "title": "Computed Signals",
+              "description": "Computed signals derive their value from other signals. They automatically track dependencies and recalculate only when needed, providing efficient reactive transformations.",
+              "subtitle": "Key Concepts:",
+              "features": [
+                "Created with computed(() => expression)",
+                "Read-only - cannot be directly set",
+                "Automatic dependency tracking",
+                "Lazy evaluation - only computed when read",
+                "Memoized - caches result until dependencies change"
+              ],
+              "code": {
+                "title": "Example:",
+                "snippet": "const count = signal(0);\nconst doubled = computed(() => count() * 2);\nconst tripled = computed(() => count() * 3);\nconst sum = computed(() => doubled() + tripled());\n\n// Read computed values\nconsole.log(doubled()); // 0\nconsole.log(sum()); // 0\n\ncount.set(10);\nconsole.log(doubled()); // 20\nconsole.log(sum()); // 50"
+              }
+            },
+            "visual": {
+              "title": "Computed Signal Flow",
+              "type": "component-signals"
+            },
+            "animation": {
+              "title": "Computed Dependencies",
+              "description": "Watch how computed signals automatically track and update based on dependencies!",
+              "animationType": "signals"
+            }
+          }
+        },
+        "linked-signals": {
+          "id": "linked-signals",
+          "label": "Linked Signals",
+          "tabs": {
+            "info": {
+              "title": "Linked Signals",
+              "description": "Linked signals (created with linkedSignal) combine computed and writable behavior. They derive from other signals but can also be manually overridden.",
+              "subtitle": "Key Concepts:",
+              "features": [
+                "Created with linkedSignal(options)",
+                "Derives value from source signal",
+                "Can be manually overridden with set/update",
+                "Useful for form inputs with default values",
+                "Resets to computed value when source changes"
+              ],
+              "code": {
+                "title": "Example:",
+                "snippet": "const userId = signal(1);\nconst userName = linkedSignal({\n  source: userId,\n  computation: (id) => `User ${id}`\n});\n\nconsole.log(userName()); // 'User 1'\n\n// Override manually\nuserName.set('Custom Name');\nconsole.log(userName()); // 'Custom Name'\n\n// Resets when source changes\nuserId.set(2);\nconsole.log(userName()); // 'User 2'"
+              }
+            },
+            "visual": {
+              "title": "Linked Signal Flow",
+              "type": "component-signals"
+            },
+            "animation": {
+              "title": "Linked Signal Behavior",
+              "description": "See how linked signals combine computed and writable behaviors!",
+              "animationType": "signals"
+            }
+          }
+        },
+        "effect-signals": {
+          "id": "effect-signals",
+          "label": "Effects",
+          "tabs": {
+            "info": {
+              "title": "Signal Effects",
+              "description": "Effects run side effects when signals they depend on change. They automatically track signal dependencies and re-run when those signals update.",
+              "subtitle": "Key Concepts:",
+              "features": [
+                "Created with effect(() => expression)",
+                "Automatically tracks signal dependencies",
+                "Runs in reactive context (constructor or field initializer)",
+                "Can be manually destroyed",
+                "Useful for logging, API calls, DOM updates"
+              ],
+              "code": {
+                "title": "Example:",
+                "snippet": "export class MyComponent {\n  count = signal(0);\n  name = signal('John');\n\n  constructor() {\n    // Effect automatically tracks dependencies\n    effect(() => {\n      console.log(`Count: ${this.count()}, Name: ${this.name()}`);\n      // Runs whenever count or name changes\n    });\n  }\n\n  increment() {\n    this.count.update(n => n + 1);\n  }\n}"
+              }
+            },
+            "visual": {
+              "title": "Effect Flow",
+              "type": "component-signals"
+            },
+            "animation": {
+              "title": "Effect Dependencies",
+              "description": "Watch how effects automatically track and react to signal changes!",
+              "animationType": "signals"
+            }
+          }
+        }
+      },
+      "tabs": {
+        "info": {
+          "title": "Signals",
+          "description": "Signals are Angular's new reactive primitive for managing state. They provide a more efficient and intuitive way to handle reactive data compared to traditional observables.",
+          "subtitle": "Signal Features:",
+          "features": [
+            "signal() - Create a writable signal",
+            "computed() - Derive values from other signals",
+            "effect() - React to signal changes",
+            "Automatic dependency tracking",
+            "Fine-grained reactivity improves performance"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "export class CounterComponent {\n  count = signal(0);\n  doubleCount = computed(() => this.count() * 2);\n\n  increment() {\n    this.count.update(n => n + 1);\n  }\n}"
+          }
+        },
+        "visual": {
+          "title": "Signal Flow",
+          "type": "component-signals"
+        },
+        "animation": {
+          "title": "Signal Reactivity",
+          "description": "See how signals propagate changes through computed values and effects automatically!",
+          "animationType": "signals"
+        }
+      }
+    },
+    "component-templates": {
+      "id": "component-templates",
+      "label": "Templates",
+      "tabs": {
+        "info": {
+          "title": "Templates",
+          "description": "Templates define the component's view using HTML enhanced with Angular's template syntax. They support data binding, directives, and control flow.",
+          "subtitle": "Template Features:",
+          "features": [
+            "Interpolation: {{ value }}",
+            "Property binding: [property]=\"value\"",
+            "Event binding: (event)=\"handler()\"",
+            "Control flow: @if, @for, @switch",
+            "Two-way binding: [(ngModel)]"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "<h1>{{ title() }}</h1>\n@if (isVisible()) {\n  <p>Visible content</p>\n}\n@for (item of items(); track item.id) {\n  <div>{{ item.name }}</div>\n}\n<button (click)=\"handleClick()\">Click</button>"
+          }
+        },
+        "visual": {
+          "title": "Template Binding",
+          "type": "component-templates"
+        },
+        "animation": {
+          "title": "Template Updates",
+          "description": "Watch how template bindings react to data changes in real-time!",
+          "animationType": "templates"
+        }
+      }
+    },
+    "component-styles": {
+      "id": "component-styles",
+      "label": "Styles",
+      "tabs": {
+        "info": {
+          "title": "Component Styles",
+          "description": "Angular components can have their own encapsulated styles that don't leak to other components. Supports CSS, SCSS, and other preprocessors.",
+          "subtitle": "Styling Options:",
+          "features": [
+            "ViewEncapsulation.Emulated (default) - Scoped styles",
+            "ViewEncapsulation.None - Global styles",
+            "ViewEncapsulation.ShadowDom - Native shadow DOM",
+            "Inline styles or external stylesheets",
+            "SCSS, LESS, Stylus support"
+          ],
+          "code": {
+            "title": "Example:",
+            "snippet": "@Component({\n  selector: 'app-styled',\n  template: '<h1>Styled Component</h1>',\n  styles: [`\n    h1 {\n      color: blue;\n      font-size: 2rem;\n    }\n  `]\n})\nexport class StyledComponent {}"
+          }
+        },
+        "visual": {
+          "title": "Style Encapsulation",
+          "type": "component-styles"
+        },
+        "animation": {
+          "title": "Style Scoping",
+          "description": "See how Angular encapsulates component styles to prevent conflicts!",
+          "animationType": "styles"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+<div class="feature-detail-page">
+  <!-- Header with back button -->
+  <header class="page-header">
+    <button class="back-button" (click)="goBack()" title="Back to topics">
+      <span class="back-icon">←</span>
+      Back
+    </button>
+  </header>
+
+  <!-- Loading state -->
+  @if (loading()) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading feature details...</p>
+    </div>
+  }
+
+  <!-- Error state -->
+  @if (error()) {
+    <div class="error-container">
+      <div class="error-icon">⚠️</div>
+      <h2>Error</h2>
+      <p>{{ error() }}</p>
+      <button class="primary-button" (click)="goBack()">Go Back</button>
+    </div>
+  }
+
+  <!-- Feature content -->
+  @if (feature() && !loading() && !error()) {
+    <article class="feature-content">
+      <!-- Feature title -->
+      <h1 class="feature-title">{{ feature()!.name }}</h1>
+
+      <!-- Description section -->
+      <section class="description-section">
+        <div class="section-header">
+          <span class="section-icon">📋</span>
+          <h2>Description</h2>
+        </div>
+        <p class="description-text">{{ feature()!.description }}</p>
+      </section>
+
+      <!-- Explanation section -->
+      <section class="explanation-section">
+        <div class="section-header">
+          <span class="section-icon">📖</span>
+          <h2>Detailed Explanation</h2>
+        </div>
+        <div class="explanation-content" [innerHTML]="feature()!.explanation"></div>
+      </section>
+
+      <!-- Use Cases section (if available) -->
+      @if (feature()!.useCases && feature()!.useCases!.length > 0) {
+        <section class="use-cases-section">
+          <div class="section-header">
+            <span class="section-icon">🎯</span>
+            <h2>Use Cases</h2>
+          </div>
+          <ul class="use-cases-list">
+            @for (useCase of feature()!.useCases; track $index) {
+              <li>{{ useCase }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Code Example section -->
+      <section class="example-section">
+        <div class="section-header">
+          <span class="section-icon">💻</span>
+          <h2>Code Example</h2>
+        </div>
+        <pre class="code-block"><code>{{ feature()!.example }}</code></pre>
+      </section>
+
+      <!-- Best Practices section (if available) -->
+      @if (feature()!.bestPractices && feature()!.bestPractices!.length > 0) {
+        <section class="best-practices-section">
+          <div class="section-header">
+            <span class="section-icon">⭐</span>
+            <h2>Best Practices</h2>
+          </div>
+          <ul class="best-practices-list">
+            @for (practice of feature()!.bestPractices; track $index) {
+              <li>{{ practice }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Footer with back button -->
+      <footer class="page-footer">
+        <button class="primary-button" (click)="goBack()">
+          ← Back to Topics
+        </button>
+      </footer>
+    </article>
+  }
+</div>

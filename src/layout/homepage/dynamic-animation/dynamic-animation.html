@@ -1,0 +1,93 @@
+<div class="animation-container">
+  <h3>{{ title() }}</h3>
+
+  <div class="animation-stage">
+    <div 
+      class="animation-element"
+      [class]="getAnimationClass()"
+      [class.is-playing]="isPlaying()"
+      [class.is-paused]="isPaused()">
+      
+      <div class="step-indicator">
+        Step {{ currentStep() + 1 }} of {{ steps().length }}
+      </div>
+
+      <div class="step-content">
+        <p>{{ currentStepText() }}</p>
+      </div>
+
+      <!-- Visual representation based on animation type -->
+      <div class="visual-element">
+        @switch (animationType()) {
+          @case ('fade') {
+            <div class="fade-box"></div>
+          }
+          @case ('slide') {
+            <div class="slide-box"></div>
+          }
+          @case ('bounce') {
+            <div class="bounce-box"></div>
+          }
+          @case ('morph') {
+            <div class="morph-shape"></div>
+          }
+          @case ('flow') {
+            <div class="flow-particles">
+              <div class="particle"></div>
+              <div class="particle"></div>
+              <div class="particle"></div>
+            </div>
+          }
+          @case ('pulse') {
+            <div class="pulse-circle"></div>
+          }
+          @default {
+            <div class="default-box"></div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-bar">
+    <div class="progress-fill" [style.width.%]="progress()"></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="animation-controls">
+    @if (!isPlaying()) {
+      <button class="btn-play" (click)="startAnimation()">
+        ▶️ Play
+      </button>
+    } @else if (isPaused()) {
+      <button class="btn-resume" (click)="resumeAnimation()">
+        ▶️ Resume
+      </button>
+    } @else {
+      <button class="btn-pause" (click)="pauseAnimation()">
+        ⏸️ Pause
+      </button>
+    }
+    
+    <button class="btn-stop" (click)="stopAnimation()" [disabled]="!isPlaying()">
+      ⏹️ Stop
+    </button>
+    
+    <button class="btn-reset" (click)="resetAnimation()">
+      🔄 Reset
+    </button>
+  </div>
+
+  <!-- Steps list -->
+  <div class="steps-list">
+    <h4>Animation Steps:</h4>
+    <ol>
+      @for (step of steps(); track $index) {
+        <li [class.active]="currentStep() === $index">
+          {{ step }}
+        </li>
+      }
+    </ol>
+  </div>
+</div>
